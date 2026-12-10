@@ -3,14 +3,21 @@
 Namnskylt (lower third) och pausskylt som OBS visar som Browser Source, med styrning
 från en dock i OBS eller från mobilen.
 
-| Sida | Används till |
+Appen ligger på **https://ogkjulshow2026.vercel.app**.
+
+| Adress | Används till |
 |---|---|
-| `/overlay` | Browser Source i OBS (1920 × 1080, genomskinlig) |
-| `/edit` | Redigera programmet: ordning, nummer, namn, extra rad och tränare |
-| `/program` | Dagens program före showen: 8 punkter per sida som bläddrar automatiskt |
-| `/control` | Styrknappar, läggs som Custom Browser Dock i OBS eller öppnas i mobilen |
-| `/overlay?demo` | Förhandsvisning som bläddrar igenom programmet |
-| `public/schedule.json` | Ursprungsprogrammet. Används tills någon sparar ändringar via `/edit`. |
+| [https://ogkjulshow2026.vercel.app/overlay](https://ogkjulshow2026.vercel.app/overlay) | Namnskylt och pausskylt. Browser Source i OBS (1920 × 1080, genomskinlig) |
+| [https://ogkjulshow2026.vercel.app/control](https://ogkjulshow2026.vercel.app/control) | Styrknappar. Custom Browser Dock i OBS, eller öppna i mobilen |
+| [https://ogkjulshow2026.vercel.app/edit](https://ogkjulshow2026.vercel.app/edit) | Redigera programmet: ordning, nummer, namn, extra rad, tränare och starttid |
+| [https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10](https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10) | Dagens program före showen |
+| [https://ogkjulshow2026.vercel.app/paus](https://ogkjulshow2026.vercel.app/paus) | Pausloop: efter pausen och Swish-skylten om vartannat |
+| [https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10&del=2](https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10&del=2) | Bara efter pausen, utan Swish |
+| [https://ogkjulshow2026.vercel.app/swish?bg=1](https://ogkjulshow2026.vercel.app/swish?bg=1) | Swish-skylten med julbakgrund |
+| [https://ogkjulshow2026.vercel.app/overlay?demo](https://ogkjulshow2026.vercel.app/overlay?demo) | Förhandsvisning som bläddrar igenom programmet |
+| [https://ogkjulshow2026.vercel.app](https://ogkjulshow2026.vercel.app) | Startsida med länkar till allt |
+
+`public/schedule.json` är ursprungsprogrammet. Det används tills någon sparar ändringar på `/edit`.
 
 ## Testa lokalt (Node 20+)
 
@@ -23,7 +30,7 @@ Lokalt behövs varken databas eller nyckel.
 
 ## Lägga upp på Vercel
 
-1. Lägg mappen i ett GitHub-repo och importera det i Vercel (Framework preset: **Other**, inget build-kommando).
+1. Koden ligger i GitHub-arkivet `XlentMagnus/ogk_julshow2026`, importerat i Vercel som projektet **ogkjulshow2026** (Framework preset: **Other**, inget build-kommando). Varje `git push` till `main` deployas automatiskt.
 2. **Storage → Marketplace → Upstash (Redis)** → skapa en gratis databas och koppla den till projektet.
    Den lägger själv till `KV_REST_API_URL` och `KV_REST_API_TOKEN`, eventuellt med ett eget prefix som `STORAGE_JULSHOW_`. Båda varianterna fungerar.
 3. **Settings → Environment Variables** → lägg till `ADMIN_KEY` med ett eget lösenord.
@@ -34,16 +41,16 @@ Utan `ADMIN_KEY` vägrar API:et att ta emot ändringar på Vercel, så att ingen
 ## OBS
 
 **Overlay:** Källor → + → *Browser* (Webbläsare)
-- URL: `https://DIN-APP.vercel.app/overlay`
+- URL: `https://ogkjulshow2026.vercel.app/overlay`
 - Bredd 1920, höjd 1080
 - Bocka **ur** "Shutdown source when not visible"
 - Lägg källan överst i scenen (eller i en egen scen som du lägger in i alla kamerascener)
 
 **Styrning:** Docks → *Custom Browser Docks*
 - Namn: `Julshow`
-- URL: `https://DIN-APP.vercel.app/control?key=DITT_ADMIN_KEY`
+- URL: `https://ogkjulshow2026.vercel.app/control?key=DITT-LÖSENORD`
 
-Nyckeln i adressen sparas i docken. På mobilen kan du öppna `/control` och skriva in nyckeln en gång.
+Nyckeln i adressen sparas i docken. På mobilen kan du öppna https://ogkjulshow2026.vercel.app/control och skriva in nyckeln en gång.
 
 ## Knappar och kortkommandon
 
@@ -73,7 +80,7 @@ Byt filen för att använda en annan logga, eller sätt `"logo": null` för att 
 
 ## Dagens program (före showen)
 
-Lägg `/program` som en egen Browser Source (1920 × 1080) i en scen som heter t.ex. "Före showen".
+Lägg https://ogkjulshow2026.vercel.app/program?bg=1 som en egen Browser Source (1920 × 1080) i en scen som heter t.ex. "Före showen".
 Listan visar 8 punkter per sida och bläddrar runt i en loop. Pauser visas som en avdelare.
 
 Inställningar i adressen, kombinera med `&`:
@@ -87,16 +94,35 @@ Inställningar i adressen, kombinera med `&`:
 | `?del=2` | Bara andra halvan (allt efter pausen), med rubriken "Efter pausen". Loopa den under pausen |
 | `?del=1` | Bara första halvan (allt före pausen) |
 
-Exempel: `https://DIN-APP.vercel.app/program?bg=1&per=8&sek=10`
+Exempel:
+
+- Före showen: `https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10`
+- Under pausen: `https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10&del=2`
 
 Fyll i **Starttid** på redigeringssidan, så visar listan "Showen börjar kl 18:00 – om 12 minuter".
 Raden försvinner av sig själv när starttiden passerats. Listan uppdateras när programmet sparas.
+
+## Pausloop
+
+https://ogkjulshow2026.vercel.app/paus växlar mellan programlistan "Efter pausen" (ett varv genom alla sidor) och Swish-skylten, om och om igen.
+Snöfallet fortsätter utan avbrott mellan bytena. Lägg den som Browser Source (1920 × 1080) i en egen scen.
+
+| Tillägg | Gör |
+|---|---|
+| `?sek=10` | Sekunder per sida i programlistan |
+| `?per=8` | Punkter per sida |
+| `?swish=15` | Sekunder som Swish-skylten visas |
+| `?bg=0` | Genomskinlig bakgrund i stället för julbakgrund |
+
+Exempel: `https://ogkjulshow2026.vercel.app/paus?sek=10&swish=15`
 
 ## Swish-skylt
 
 `grafik/Swish skylt.png` är skylten med genomskinlig bakgrund i hög upplösning. Lägg in den som **Image**-källa i OBS,
 skala och placera den fritt och slå på/av den med ögat vid behov. `grafik/Swish 1920x1080.png` är samma skylt centrerad i full storlek.
-Som Browser Source finns den på `/swish` (med en liten in-animation och ett hjärta som slår).
+`grafik/Swish med bakgrund.png` har julbakgrunden, tomten och gymnasten, i full storlek.
+Som Browser Source finns den på https://ogkjulshow2026.vercel.app/swish (med en liten in-animation och ett hjärta som slår).
+`https://ogkjulshow2026.vercel.app/swish?bg=1` ger julbakgrund med snöfall, och `?figurer=0` döljer tomten och gymnasten.
 
 QR-koden går till Swish 123 231 49 53 med meddelandet "Virtuell fika Julshow" förifyllt. Mottagaren är låst,
 belopp och meddelande kan ändras av den som swishar. Koden ligger i `public/img/swish-qr.svg`.
@@ -104,7 +130,7 @@ Testa att skanna den med Swish-appen innan showen.
 
 ## Ändra programmet
 
-Öppna `/edit` (eller **Redigera program** uppe till höger i styrningen).
+Öppna https://ogkjulshow2026.vercel.app/edit (eller **Redigera program** uppe till höger i styrningen).
 
 - Ändra nummer, namn, extra rad (t.ex. "Tävlingsprogram 1") och tränare direkt i fälten.
 - Flytta en punkt med pilarna eller dra i ⠿ (dra fungerar på dator, pilarna överallt).

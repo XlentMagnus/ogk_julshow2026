@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Julshow – pausloop</title>
+<meta name="viewport" content="width=1920, height=1080">
+<!--
+  Pausloop: växlar mellan programlistan (efter pausen) och Swish-skylten.
+  Adress: https://ogkjulshow2026.vercel.app/paus
+  Lägg som Browser Source (1920 × 1080) i en egen scen.
+  Inställningar i adressen:
+    ?sek=10     sekunder per sida i programlistan
+    ?per=8      punkter per sida i programlistan
+    ?swish=15   sekunder som Swish-skylten visas
+    ?del=2      vilken del av programmet (2 = efter pausen, 1 = före, 0 = hela)
+    ?bg=0       genomskinlig bakgrund i stället för julbakgrund med snöfall
+-->
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  body.bg { background: radial-gradient(ellipse 70% 60% at 50% 40%, #173a5c 0%, #0b1d33 55%, #060f1d 100%); }
+  #snowfall { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+  body.bg #snowfall { display: block; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; opacity: 0; transition: opacity .6s ease; }
+  iframe.on { opacity: 1; }
+</style>
+</head>
+<body>
+<canvas id="snowfall"></canvas>
+<iframe id="program" title="Programlista" allowtransparency="true"></iframe>
+<iframe id="swish" title="Swish" allowtransparency="true"></iframe>
+
+<script>
+const params = new URLSearchParams(location.search);
+const SEK = Math.max(4, Number(params.get('sek')) || 10);
+const PER = Math.min(12, Math.max(5, Number(params.get('per')) || 8));
+const SWISH = Math.max(5, Number(params.get('swish')) || 15);
+const DEL = ['0', '1', '2'].includes(params.get('del')) ? params.get('del') : '2';
+const BG = params.get('bg') !== '0';
+if (BG) document.body.classList.add('bg');
+
+const programFrame = document.getElementById('program');
+const swishFrame = document.getElementById('swish');
+const programUrl = () => `/program?per=${PER}&sek=${SEK}${DEL === '0' ? '' : `&del=${DEL}`}&t=${Date.now()}`;
+const swishUrl = () => `/swish?t=${Date.now()}`;
+
+// Hur länge programlistan ska visas: ett helt varv genom alla sidor.
+async function programSeconds() {
+  try {
+    let res = await fetch('/api/schedule', { cache: 'no-store' });
+    if (!res.ok) res = await fetch('/schedule.json', { cache: 'no-store' });
+    const items = (await res.json()).items || [];
+    const cut = items.findIndex((i) => i.type === 'pause');
+    const part = DEL === '0' || cut < 0 ? items : DEL === '1' ? items.slice(0, cut) : items.slice(cut + 1);
+    const pages = Math.max(1, Math.ceil(part.length / PER));
+    return pages * SEK + 1;
+  } catch {
+    return 2 * SEK + 1;
+  }
+}
+
+// Laddar om sidan i en ram (så att dess in-animation spelas) och tonar in den när den är klar.
+function show(frame, url, other) {
+  return new Promise((resolve) => {
+    frame.onload = () => {
+      setTimeout(() => {
+        frame.classList.add('on');
+        other.classList.remove('on');
+        resolve();
+      }, 150);
+    };
+    frame.src = url;
+  });
+}
+
+const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
+
+async function loop() {
+  for (;;) {
+    await show(programFrame, programUrl(), swishFrame);
+    await wait(await programSeconds());
+    await show(swishFrame, swishUrl(), programFrame);
+    await wait(SWISH);
+  }
+}
+
+// Snöfallet ligger här (inte i ramarna) så att det fortsätter utan avbrott mellan bytena.
+function snowfall() {
+  const c = document.getElementById('snowfall'), ctx = c.getContext('2d');
+  const flakes = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 3, s: .02 + Math.random() * .05, d: Math.random() * Math.PI * 2 }));
+  let last = performance.now();
+  const frame = (t) => {
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    c.width = innerWidth; c.height = innerHeight;
+    ctx.fillStyle = 'rgba(255,255,255,.8)';
+    for (const f of flakes) {
+      f.y += f.s * dt * 2; f.d += dt; f.x += Math.sin(f.d) * .0004;
+      if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+      ctx.beginPath(); ctx.arc(f.x * c.width, f.y * c.height, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+if (BG && !matchMedia('(prefers-reduced-motion: reduce)').matches) snowfall();
+loop();
+</script>
+</body>
+</html>

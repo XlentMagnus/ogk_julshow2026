@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <title>Julshow – Swish</title>
 <meta name="viewport" content="width=1920, height=1080">
-<!-- Swish-skylt i julstil. Browser Source 1920 × 1080, eller använd PNG-bilden i grafik/. -->
+<!--
+  Swish-skylt i julstil. Adress: https://ogkjulshow2026.vercel.app/swish
+  Browser Source 1920 × 1080, eller använd PNG-bilderna i grafik/.
+  Inställningar i adressen:
+    ?bg=1       julbakgrund med snöfall (annars genomskinlig, för att lägga över kamera)
+    ?figurer=0  dölj tomten och gymnasten
+    ?still      utan animationer (används när PNG-bilderna skapas)
+-->
 <style>
   @font-face { font-family: "Barlow Condensed"; font-weight: 600; src: url(/fonts/barlow-condensed-latin-600-normal.woff2) format("woff2"); }
   @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url(/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2"); }
@@ -17,6 +24,9 @@
     --soft: cubic-bezier(.2, .8, .2, 1);
   }
   html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  body.bg { background: radial-gradient(ellipse 70% 60% at 50% 40%, #173a5c 0%, #0b1d33 55%, #060f1d 100%); }
+  #snowfall { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+  body.bg #snowfall { display: block; }
   body { font-family: "Barlow", "Segoe UI", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
   body.still .card { animation: none; opacity: 1; }
   #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
@@ -71,16 +81,29 @@
   .heart { transform-origin: 50% 60%; animation: beat 1.8s 1s ease-in-out infinite; }
   body.still .heart { animation: none; }
 
-  .fika { position: absolute; right: -96px; bottom: -48px; width: 300px; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .35)); }
+  .fika { position: absolute; right: 34px; bottom: 26px; width: 230px; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .3)); }
+
+  /* Tomte och gymnast, som på programlistan */
+  .deco { position: absolute; z-index: 2; bottom: -30px; height: 330px; width: auto; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .35)); opacity: 0; }
+  .deco-left  { left: -300px; animation: hop .7s .6s cubic-bezier(.3, 1.45, .5, 1) forwards, bob 3.2s 1.4s ease-in-out infinite; }
+  .deco-right { right: -310px; height: 350px; transform-origin: 45% 95%; animation: hop .7s .75s cubic-bezier(.3, 1.45, .5, 1) forwards, sway 3.6s 1.5s ease-in-out infinite; }
+  body.nofig .deco { display: none; }
+  body.still .deco { animation: none; opacity: 1; }
+  @keyframes hop  { from { opacity: 0; transform: translateY(60px) scale(.8); } to { opacity: 1; transform: none; } }
+  @keyframes bob  { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-8px); } }
+  @keyframes sway { 0%, 100% { opacity: 1; transform: rotate(-3deg); } 50% { opacity: 1; transform: rotate(3deg); } }
 
   @keyframes cardIn { from { opacity: 0; transform: translate(-50%, calc(-50% + 30px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
   @keyframes beat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.15); } 40% { transform: scale(.97); } }
-  @media (prefers-reduced-motion: reduce) { .card { animation: none; opacity: 1; } .heart { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .card { animation: none; opacity: 1; } .heart { animation: none; } .deco { animation: none; opacity: 1; } }
 </style>
 </head>
 <body>
+<canvas id="snowfall"></canvas>
 <div id="stage">
   <div class="card">
+    <img class="deco deco-left" src="/img/tomte.svg" alt="">
+    <img class="deco deco-right" src="/img/gymnast.svg" alt="">
     <div class="panel">
       <div class="head"><img src="/ogk-logo.png" alt=""><div class="event">Julshow 2026</div></div>
       <div class="banner">Stöd gärna ÖGK</div>
@@ -104,7 +127,30 @@
 <script>
   const fit = () => document.getElementById('stage').style.transform = `scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`;
   addEventListener('resize', fit); fit();
-  if (new URLSearchParams(location.search).has('still')) document.body.classList.add('still');
+  const params = new URLSearchParams(location.search);
+  if (params.has('still')) document.body.classList.add('still');
+  if (params.get('bg') === '1') document.body.classList.add('bg');
+  if (params.get('figurer') === '0') document.body.classList.add('nofig');
+
+  // Lätt snöfall när ?bg=1 används (stillastående snö i ?still-läge).
+  if (params.get('bg') === '1') {
+    const c = document.getElementById('snowfall'), ctx = c.getContext('2d');
+    const flakes = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 3, s: .02 + Math.random() * .05, d: Math.random() * Math.PI * 2 }));
+    const moving = !params.has('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let last = performance.now();
+    const frame = (t) => {
+      const dt = moving ? Math.min(.05, (t - last) / 1000) : 0; last = t;
+      c.width = innerWidth; c.height = innerHeight;
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
+      for (const f of flakes) {
+        f.y += f.s * dt * 2; f.d += dt; f.x += Math.sin(f.d) * .0004 * (moving ? 1 : 0);
+        if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+        ctx.beginPath(); ctx.arc(f.x * c.width, f.y * c.height, f.r, 0, Math.PI * 2); ctx.fill();
+      }
+      if (moving) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
 </script>
 </body>
 </html>
