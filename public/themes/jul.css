@@ -118,3 +118,11 @@ body { font-family: "Barlow", "Segoe UI", system-ui, sans-serif; }
 @keyframes jSlide   { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
 @keyframes jFade    { from { opacity: 0; } to { opacity: 1; } }
 @keyframes jFadeOut { from { opacity: 1; } to { opacity: 0; transform: scale(.9); } }
+
+/* ---------- Fri placering (standard): skyltarna uppe till vänster ---------- */
+body.fri .lt { left: 20px; top: 16px; bottom: auto; }
+body.fri .pause { left: 262px; top: 16px; bottom: auto; transform: none; }
+body.fri .pause.in  { animation-name: jPauseInFri; }
+body.fri .pause.out { animation-name: jPauseOutFri; }
+@keyframes jPauseInFri  { from { opacity: 0; transform: translateY(30px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes jPauseOutFri { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(20px); } }

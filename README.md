@@ -7,7 +7,7 @@ Appen ligger på **https://ogkjulshow2026.vercel.app**.
 
 | Adress | Används till |
 |---|---|
-| [https://ogkjulshow2026.vercel.app/overlay](https://ogkjulshow2026.vercel.app/overlay) | Namnskylt och pausskylt. Browser Source i OBS (1920 × 1080, genomskinlig) |
+| [https://ogkjulshow2026.vercel.app/overlay](https://ogkjulshow2026.vercel.app/overlay) | Namnskylt och pausskylt. Browser Source i OBS (1600 × 640, genomskinlig) |
 | [https://ogkjulshow2026.vercel.app/control](https://ogkjulshow2026.vercel.app/control) | Styrknappar. Custom Browser Dock i OBS, eller öppna i mobilen |
 | [https://ogkjulshow2026.vercel.app/edit](https://ogkjulshow2026.vercel.app/edit) | Redigera programmet: ordning, nummer, namn, extra rad, tränare och starttid |
 | [https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10](https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10) | Dagens program före showen |
@@ -42,9 +42,20 @@ Utan `ADMIN_KEY` vägrar API:et att ta emot ändringar på Vercel, så att ingen
 
 **Overlay:** Källor → + → *Browser* (Webbläsare)
 - URL: `https://ogkjulshow2026.vercel.app/overlay`
-- Bredd 1920, höjd 1080
+- Bredd **1600**, höjd **640**
 - Bocka **ur** "Shutdown source when not visible"
-- Lägg källan överst i scenen (eller i en egen scen som du lägger in i alla kamerascener)
+- Skyltarna ligger uppe till vänster i källan i naturlig storlek. Flytta och skala källan dit du vill ha dem i bilden.
+- Lägg källan överst i scenen (ovanför kamerorna)
+
+Vill du placera namnskylten och pausskylten var för sig, gör två källor:
+
+| Källa | URL | Storlek |
+|---|---|---|
+| Namnskylt | `https://ogkjulshow2026.vercel.app/overlay?visa=skylt` | 1600 × 300 |
+| Pausskylt | `https://ogkjulshow2026.vercel.app/overlay?visa=paus` | 1400 × 640 |
+
+Den gamla layouten där allt ligger färdigplacerat i en hel bild finns kvar:
+`https://ogkjulshow2026.vercel.app/overlay?helbild=1` med storlek 1920 × 1080 och Cmd+F (Fit to screen).
 
 **Styrning:** Docks → *Custom Browser Docks*
 - Namn: `Julshow`
