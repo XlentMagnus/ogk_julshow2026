@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Julshow – redigera program</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @font-face { font-family: "Barlow"; font-weight: 500; src: url(/fonts/barlow-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 700; src: url(/fonts/barlow-latin-600-normal.woff2) format("woff2"); }
+  :root { --bg: #0d1420; --panel: #152033; --line: #24324a; --text: #e9eef6; --muted: #8b9ab3; --red: #d1232f; --green: #1fa463; --gold: #f2c97a; --blue: #2c66b0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 500 14px/1.35 "Barlow", "Segoe UI", system-ui, sans-serif; }
+  body { padding: 12px 12px 96px; max-width: 760px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  h1 { font-size: 17px; margin: 0; }
+  header a { margin-left: auto; color: var(--gold); font-weight: 700; font-size: 13px; text-decoration: none; padding: 4px 8px; border: 1px solid #4a3d1c; border-radius: 6px; }
+  header a:hover { background: #2a2116; }
+
+  input, select, button { font: inherit; color: var(--text); }
+  input, select { width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 8px 9px; }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+  input.invalid { border-color: var(--red); background: #2a1216; }
+  button { background: #22314b; border: 1px solid #2f4263; border-radius: 7px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+  button:hover { background: #2a3b59; }
+  button:disabled { opacity: .5; cursor: default; }
+  .icon { width: 34px; padding: 6px 0; text-align: center; }
+  label.field { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+
+  .msg { padding: 9px 11px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; }
+  .msg.err { background: #3a1419; border: 1px solid #7a2630; color: #ffc9cf; }
+  .msg.warn { background: #4a3410; border: 1px solid #8a6420; color: #ffd98a; }
+  .msg button { margin-left: 8px; padding: 4px 10px; }
+  [hidden] { display: none !important; }
+
+  .top { display: grid; grid-template-columns: 1fr 180px; gap: 10px; align-items: end; margin-bottom: 12px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tools .hint { color: var(--muted); font-size: 12px; align-self: center; }
+
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  li { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 9px; padding: 8px; }
+  li.pause { border-left-color: var(--gold); background: #1d1a14; }
+  li.current { border-left-color: var(--red); }
+  li.dragging { opacity: .4; }
+  li.drop-before { box-shadow: 0 -3px 0 var(--blue); }
+  li.drop-after { box-shadow: 0 3px 0 var(--blue); }
+  .r1, .r2 { display: grid; gap: 6px; align-items: center; }
+  .r1 { grid-template-columns: 22px 64px 1fr 34px 34px 34px 34px; }
+  .r2 { grid-template-columns: 1fr 1.6fr; margin-top: 6px; padding-left: 28px; }
+  li.pause .r1 { grid-template-columns: 22px 64px 1fr 34px 34px 34px 34px; }
+  li.pause .r2 { grid-template-columns: 1fr; }
+  .handle { cursor: grab; color: var(--muted); text-align: center; font-size: 18px; user-select: none; }
+  .chip { text-align: center; font-size: 12px; font-weight: 700; color: var(--gold); }
+  .tag { display: inline-block; margin: 6px 0 0 28px; font-size: 11px; font-weight: 700; color: #ffb3ba; }
+  .del:hover { background: #5a1a22; border-color: #8a2a35; }
+
+  .addrow { display: flex; gap: 8px; margin-top: 10px; }
+  .addrow button { flex: 1; }
+
+  footer { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(13, 20, 32, .96); border-top: 1px solid var(--line); padding: 10px 12px; }
+  footer .wrap { max-width: 760px; margin: 0 auto; display: flex; gap: 8px; align-items: center; }
+  #status { color: var(--muted); font-size: 13px; margin-right: auto; }
+  #status.dirty { color: var(--gold); font-weight: 700; }
+  #status.ok { color: #7fe0ad; }
+  #save { background: var(--green); border-color: #2bc77b; color: #fff; padding: 10px 18px; }
+  #save:disabled { background: #22314b; border-color: #2f4263; }
+
+  .danger { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  .danger button { margin-top: 6px; background: transparent; border-color: #5a2a30; color: #ffb3ba; }
+  .danger button.armed { background: var(--red); color: #fff; border-color: var(--red); }
+
+  form.key { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 12px; display: grid; gap: 8px; }
+
+  @media (max-width: 560px) {
+    .r1, li.pause .r1 { grid-template-columns: 18px 50px 1fr 32px 32px 32px; gap: 5px; }
+    .r1 .insert { display: none; }
+    .r2 { grid-template-columns: 1fr; padding-left: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Redigera program</h1>
+  <a href="/control">Till styrningen</a>
+</header>
+
+<form class="key" id="keyForm" hidden>
+  <div>Ange nyckeln (ADMIN_KEY) för att spara ändringar.</div>
+  <input id="keyInput" type="password" autocomplete="current-password" placeholder="Nyckel">
+  <button type="submit">Spara nyckel</button>
+</form>
+
+<div class="msg err" id="error" hidden></div>
+<div class="msg warn" id="conflict" hidden>
+  Programmet har sparats från ett annat fönster medan du redigerade.
+  <button id="reloadBtn" type="button">Hämta senaste versionen</button>
+</div>
+
+<div class="top">
+  <label class="field">Evenemangets namn
+    <input id="event" maxlength="80" placeholder="Julshow 2026">
+  </label>
+  <label class="field">Starttid (för nedräkningen)
+    <input id="startTime" type="time">
+  </label>
+</div>
+
+<div class="tools">
+  <button id="renumber" type="button">Numrera om 1, 2, 3 …</button>
+  <span class="hint">Dra i ⠿ eller använd pilarna för att flytta. Pauser får inget nummer.</span>
+</div>
+
+<ol id="list"></ol>
+
+<div class="addrow">
+  <button id="addAct" type="button">+ Lägg till uppträdande sist</button>
+  <button id="addPause" type="button">+ Lägg till paus sist</button>
+</div>
+
+<div class="danger">
+  Vill du börja om? Det här tar bort alla ändringar och går tillbaka till programmet i schedule.json.
+  <br><button id="reset" type="button">Återställ till ursprungligt program</button>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span id="status">Laddar…</span>
+    <button id="discard" type="button" disabled>Ångra ändringar</button>
+    <button id="save" type="button" disabled>Spara</button>
+  </div>
+</footer>
+
+<template id="rowTpl">
+  <li>
+    <div class="r1">
+      <span class="handle" draggable="true" title="Dra för att flytta" aria-hidden="true">⠿</span>
+      <input class="nr" inputmode="numeric" placeholder="Nr" aria-label="Nummer">
+      <input class="name" maxlength="120" placeholder="Grupp eller artist" aria-label="Namn">
+      <button class="icon up" type="button" title="Flytta upp" aria-label="Flytta upp">↑</button>
+      <button class="icon down" type="button" title="Flytta ner" aria-label="Flytta ner">↓</button>
+      <button class="icon insert" type="button" title="Lägg till uppträdande under" aria-label="Lägg till uppträdande under">+</button>
+      <button class="icon del" type="button" title="Ta bort" aria-label="Ta bort">✕</button>
+    </div>
+    <div class="r2">
+      <input class="detail" maxlength="120" placeholder="Extra rad, t.ex. Tävlingsprogram 1" aria-label="Extra rad">
+      <input class="trainers" maxlength="400" placeholder="Tränare, separera med komma" aria-label="Tränare">
+    </div>
+  </li>
+</template>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+if (params.get('key')) localStorage.setItem('julshowKey', params.get('key'));
+
+let saved = null;        // senast sparade programmet från servern
+let draft = null;        // det som redigeras
+let currentIndex = -1;   // punkten som är vald i styrningen
+let dirty = false;
+let saving = false;
+
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const newId = () => `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+function setStatus(text, cls = '') { $('status').textContent = text; $('status').className = cls; }
+function showError(text) { $('error').textContent = text; $('error').hidden = !text; }
+
+function markDirty() {
+  dirty = true;
+  $('save').disabled = $('discard').disabled = false;
+  setStatus('Osparade ändringar', 'dirty');
+}
+
+function render() {
+  const list = $('list');
+  list.innerHTML = '';
+  $('event').value = draft.event || '';
+  $('startTime').value = draft.startTime || '';
+  const currentId = saved?.items[currentIndex]?.id;
+  draft.items.forEach((item, i) => {
+    const li = $('rowTpl').content.firstElementChild.cloneNode(true);
+    li.dataset.i = i;
+    const isPause = item.type === 'pause';
+    li.classList.toggle('pause', isPause);
+    li.classList.toggle('current', item.id === currentId);
+
+    const nr = li.querySelector('.nr');
+    if (isPause) {
+      const chip = document.createElement('span');
+      chip.className = 'chip'; chip.textContent = 'PAUS';
+      nr.replaceWith(chip);
+      li.querySelector('.name').placeholder = 'Paus';
+      li.querySelector('.detail').placeholder = 'Text under, t.ex. Vi är strax tillbaka';
+      li.querySelector('.trainers').remove();
+    } else {
+      nr.value = item.nr ?? '';
+      nr.addEventListener('input', () => { item.nr = nr.value.trim() === '' ? null : Number(nr.value); markDirty(); });
+    }
+    const name = li.querySelector('.name');
+    name.value = item.name || '';
+    name.addEventListener('input', () => { item.name = name.value; name.classList.remove('invalid'); markDirty(); });
+    const detail = li.querySelector('.detail');
+    detail.value = item.detail || '';
+    detail.addEventListener('input', () => { item.detail = detail.value; markDirty(); });
+    const trainers = li.querySelector('.trainers');
+    if (trainers) {
+      trainers.value = item.trainers || '';
+      trainers.addEventListener('input', () => { item.trainers = trainers.value; markDirty(); });
+    }
+
+    li.querySelector('.up').disabled = i === 0;
+    li.querySelector('.down').disabled = i === draft.items.length - 1;
+    li.querySelector('.up').onclick = () => move(i, i - 1, '.up');
+    li.querySelector('.down').onclick = () => move(i, i + 1, '.down');
+    li.querySelector('.insert').onclick = () => insert(i + 1, 'act');
+    li.querySelector('.del').onclick = () => remove(i);
+
+    if (item.id === currentId) {
+      const tag = document.createElement('div');
+      tag.className = 'tag'; tag.textContent = 'Vald i styrningen just nu';
+      li.append(tag);
+    }
+    setupDrag(li);
+    list.append(li);
+  });
+}
+
+function move(from, to, focusSel) {
+  if (to < 0 || to >= draft.items.length) return;
+  const [item] = draft.items.splice(from, 1);
+  draft.items.splice(to, 0, item);
+  markDirty(); render();
+  $('list').children[to]?.querySelector(focusSel)?.focus();
+}
+
+function insert(at, type) {
+  const item = type === 'pause'
+    ? { id: newId(), type: 'pause', name: 'Paus', detail: 'Vi är strax tillbaka' }
+    : { id: newId(), nr: null, name: '', trainers: '' };
+  draft.items.splice(at, 0, item);
+  markDirty(); render();
+  const li = $('list').children[at];
+  li.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  li.querySelector('.name').focus();
+}
+
+function remove(i) {
+  const item = draft.items[i];
+  draft.items.splice(i, 1);
+  markDirty(); render();
+  setStatus(`Tog bort ${item.name || 'en punkt'}. Ångra ändringar om det blev fel.`, 'dirty');
+}
+
+// Dra och släpp (dator). På mobil används pilarna.
+let dragFrom = null;
+function setupDrag(li) {
+  const handle = li.querySelector('.handle');
+  handle.addEventListener('dragstart', (e) => {
+    dragFrom = Number(li.dataset.i);
+    li.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setDragImage(li, 20, 20);
+  });
+  handle.addEventListener('dragend', () => { li.classList.remove('dragging'); dragFrom = null; clearDropMarks(); });
+  li.addEventListener('dragover', (e) => {
+    if (dragFrom === null) return;
+    e.preventDefault();
+    const after = e.offsetY > li.offsetHeight / 2 || e.clientY > li.getBoundingClientRect().top + li.offsetHeight / 2;
+    clearDropMarks();
+    li.classList.add(after ? 'drop-after' : 'drop-before');
+  });
+  li.addEventListener('drop', (e) => {
+    if (dragFrom === null) return;
+    e.preventDefault();
+    const target = Number(li.dataset.i);
+    const after = li.classList.contains('drop-after');
+    let to = target + (after ? 1 : 0);
+    if (dragFrom < to) to -= 1;
+    clearDropMarks();
+    if (to !== dragFrom) move(dragFrom, to, '.handle');
+  });
+}
+function clearDropMarks() { document.querySelectorAll('.drop-before, .drop-after').forEach((el) => el.classList.remove('drop-before', 'drop-after')); }
+
+function renumber() {
+  let n = 1;
+  for (const item of draft.items) if (item.type !== 'pause') item.nr = n++;
+  markDirty(); render();
+}
+
+function validate() {
+  let first = null;
+  draft.items.forEach((item, i) => {
+    if (item.type !== 'pause' && !String(item.name || '').trim()) {
+      const input = $('list').children[i].querySelector('.name');
+      input.classList.add('invalid');
+      first ??= input;
+    }
+  });
+  if (first) { showError('Alla uppträdanden behöver ett namn. Fyll i de röda fälten eller ta bort raderna.'); first.focus(); return false; }
+  return true;
+}
+
+async function api(method, body) {
+  const res = await fetch('/api/schedule', {
+    method,
+    headers: { 'Content-Type': 'application/json', 'x-admin-key': localStorage.getItem('julshowKey') || '' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  return { res, data };
+}
+
+async function save() {
+  if (saving || !dirty) return;
+  showError('');
+  if (!validate()) return;
+  saving = true; $('save').disabled = true; setStatus('Sparar…');
+  try {
+    const { res, data } = await api('PUT', { ...draft, event: $('event').value, startTime: $('startTime').value, baseVersion: saved.version });
+    if (res.status === 401) { $('keyForm').hidden = false; $('keyInput').focus(); setStatus('Nyckel krävs för att spara', 'dirty'); return; }
+    if (res.status === 409) { $('conflict').hidden = false; setStatus('Inte sparat', 'dirty'); return; }
+    if (!res.ok) { showError(data.error || `Kunde inte spara (fel ${res.status}).`); setStatus('Inte sparat', 'dirty'); return; }
+    saved = data.schedule; draft = clone(saved); currentIndex = data.state.index;
+    dirty = false; render();
+    $('discard').disabled = true;
+    setStatus(`Sparat ${new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}. Grafiken och styrningen är uppdaterade.`, 'ok');
+  } catch {
+    showError('Ingen kontakt med servern. Ändringarna finns kvar här, försök spara igen.');
+    setStatus('Inte sparat', 'dirty');
+  } finally {
+    saving = false;
+    $('save').disabled = !dirty;
+  }
+}
+
+async function load() {
+  const [s, st] = await Promise.all([
+    fetch('/api/schedule', { cache: 'no-store' }).then((r) => r.json()),
+    fetch('/api/state', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({})),
+  ]);
+  saved = s; draft = clone(s); currentIndex = st.index ?? -1;
+  dirty = false;
+  $('save').disabled = $('discard').disabled = true;
+  $('conflict').hidden = true; showError('');
+  document.title = `${s.event || 'Program'} – redigera`;
+  render();
+  setStatus(s.version?.startsWith('standard') ? 'Ursprungligt program (schedule.json)' : 'Inga osparade ändringar');
+}
+
+// Reset kräver två klick, utan webbläsardialog (fungerar även i en OBS-dock).
+let resetTimer = null;
+$('reset').onclick = async () => {
+  const btn = $('reset');
+  if (!btn.classList.contains('armed')) {
+    btn.classList.add('armed'); btn.textContent = 'Klicka igen för att återställa';
+    resetTimer = setTimeout(() => { btn.classList.remove('armed'); btn.textContent = 'Återställ till ursprungligt program'; }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  btn.classList.remove('armed'); btn.textContent = 'Återställ till ursprungligt program';
+  const { res, data } = await api('DELETE');
+  if (res.status === 401) { $('keyForm').hidden = false; $('keyInput').focus(); return; }
+  if (!res.ok) { showError(data.error || 'Kunde inte återställa.'); return; }
+  await load();
+  setStatus('Återställt till ursprungligt program', 'ok');
+};
+
+$('event').addEventListener('input', () => { draft.event = $('event').value; markDirty(); });
+$('startTime').addEventListener('input', () => { draft.startTime = $('startTime').value; markDirty(); });
+$('renumber').onclick = renumber;
+$('addAct').onclick = () => insert(draft.items.length, 'act');
+$('addPause').onclick = () => insert(draft.items.length, 'pause');
+$('save').onclick = save;
+$('discard').onclick = load;
+$('reloadBtn').onclick = load;
+$('keyForm').onsubmit = (e) => { e.preventDefault(); localStorage.setItem('julshowKey', $('keyInput').value.trim()); $('keyForm').hidden = true; save(); };
+addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } });
+addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+load().catch(() => { showError('Kunde inte hämta programmet. Kontrollera anslutningen och ladda om sidan.'); setStatus(''); });
+</script>
+</body>
+</html>

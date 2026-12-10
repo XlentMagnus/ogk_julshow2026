@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Julshow – styrning</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @font-face { font-family: "Barlow"; font-weight: 500; src: url(/fonts/barlow-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 700; src: url(/fonts/barlow-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url(/fonts/barlow-condensed-latin-800-normal.woff2) format("woff2"); }
+  :root { --bg: #0d1420; --panel: #152033; --line: #24324a; --text: #e9eef6; --muted: #8b9ab3; --red: #d1232f; --green: #1fa463; --gold: #f2c97a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 500 14px/1.35 "Barlow", "Segoe UI", system-ui, sans-serif; }
+  body { padding: 12px; max-width: 560px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  h1 { font-size: 15px; font-weight: 800; margin: 0; letter-spacing: .02em; }
+  .editlink { margin-left: auto; margin-right: 12px; font-size: 12px; font-weight: 700; color: var(--gold); text-decoration: none; padding: 4px 8px; border: 1px solid #4a3d1c; border-radius: 6px; }
+  .editlink:hover { background: #2a2116; }
+  .conn { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #666; }
+  .conn.ok .dot { background: var(--green); } .conn.err .dot { background: var(--red); }
+  .warn { background: #4a3410; border: 1px solid #8a6420; color: #ffd98a; padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 10px; }
+  .warn[hidden], form[hidden] { display: none; }
+
+  .now { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .status { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .12em; padding: 3px 8px; border-radius: 4px; background: #33415c; color: #cdd6e4; }
+  .status.live { background: var(--red); color: #fff; }
+  .nowname { font-size: 20px; font-weight: 800; margin: 8px 0 2px; }
+  .nowsub { color: var(--muted); font-size: 12px; }
+  .upnext { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .upnext b { color: var(--text); }
+
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+  button { font: inherit; font-weight: 700; color: var(--text); background: #22314b; border: 1px solid #2f4263; border-radius: 8px; padding: 12px 8px; cursor: pointer; touch-action: manipulation; }
+  button:hover { background: #2a3b59; } button:active { transform: translateY(1px); }
+  button:disabled { opacity: .5; cursor: default; }
+  #toggle { grid-column: 1 / -1; font-size: 17px; padding: 16px; letter-spacing: .06em; }
+  #toggle.show { background: var(--green); border-color: #2bc77b; color: #fff; }
+  #toggle.hide { background: var(--red); border-color: #ef4a55; color: #fff; }
+  #next { background: #1d4f8f; border-color: #2c66b0; }
+  .row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; padding: 6px 10px; background: transparent; font-size: 12px; }
+  .seg button.on { background: #2c66b0; color: #fff; }
+  #replay { padding: 6px 10px; font-size: 12px; margin-left: auto; }
+
+  ol { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  li { display: flex; gap: 10px; align-items: baseline; padding: 8px 10px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  li:last-child { border-bottom: 0; }
+  li:hover { background: #18253a; }
+  li .n { width: 26px; flex: none; text-align: right; color: var(--muted); font-weight: 700; font-size: 12px; }
+  li .t { flex: 1; }
+  li .d { color: var(--muted); font-size: 12px; }
+  li.pause { background: #2a2116; } li.pause .t { color: var(--gold); font-weight: 700; }
+  li.cur { background: #1d4f8f; } li.cur .n, li.cur .d { color: #cfe0ff; }
+  li.cur.live { background: var(--red); } li.cur.live .n, li.cur.live .d { color: #ffe0e2; }
+  li.done .t { color: #7a879c; }
+  .help { color: var(--muted); font-size: 11px; margin-top: 10px; }
+  kbd { background: #22314b; border-radius: 4px; padding: 1px 5px; font: inherit; }
+  form { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  form input { width: 100%; font: inherit; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); margin: 8px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Styrning</h1>
+  <a class="editlink" href="/edit">Redigera program</a>
+  <div class="conn" id="conn"><span class="dot"></span><span id="connText">Ansluter…</span></div>
+</header>
+
+<div class="warn" id="warn" hidden></div>
+
+<form id="keyForm" hidden>
+  <div>Ange nyckeln (ADMIN_KEY) för att styra grafiken.</div>
+  <input id="keyInput" type="password" autocomplete="current-password" placeholder="Nyckel">
+  <button type="submit">Spara</button>
+</form>
+
+<section class="now">
+  <span class="status" id="status">DOLD</span>
+  <div class="nowname" id="nowName">–</div>
+  <div class="nowsub" id="nowSub"></div>
+  <div class="upnext" id="upNext"></div>
+</section>
+
+<div class="btns">
+  <button id="prev">◀ Föregående</button>
+  <button id="next">Nästa + visa ▶</button>
+  <button id="toggle" class="show">VISA</button>
+</div>
+
+<div class="row">
+  Dölj automatiskt:
+  <div class="seg" id="autoHide">
+    <button data-s="0">Av</button><button data-s="8">8 s</button><button data-s="12">12 s</button><button data-s="20">20 s</button>
+  </div>
+  <button id="replay">↻ Visa igen</button>
+</div>
+
+<ol id="list"></ol>
+
+<div class="help">
+  <kbd>→</kbd> nästa + visa · <kbd>←</kbd> föregående · <kbd>Mellanslag</kbd> visa/dölj · <kbd>R</kbd> visa igen. Klick i listan väljer utan att ändra visa/dölj.
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+if (params.get('key')) localStorage.setItem('julshowKey', params.get('key'));
+
+let schedule = { event: '', items: [] };
+let state = { index: 0, visible: false, showId: 0, autoHide: 0, updatedAt: 0 };
+let busy = false;
+
+const items = () => schedule.items;
+const label = (it) => (it.type === 'pause' ? 'PAUS' : `Nr ${it.nr ?? '–'}`);
+
+function isLive() {
+  if (!state.visible) return false;
+  const it = items()[state.index];
+  if (!state.autoHide || !it || it.type === 'pause') return true;
+  return Date.now() - state.updatedAt < state.autoHide * 1000;
+}
+
+function setConn(ok, text) {
+  $('conn').className = 'conn ' + (ok ? 'ok' : 'err');
+  $('connText').textContent = text;
+}
+
+function buildList() {
+  $('list').innerHTML = '';
+  items().forEach((it, i) => {
+    const li = document.createElement('li');
+    li.dataset.i = i;
+    if (it.type === 'pause') li.classList.add('pause');
+    li.innerHTML = '<span class="n"></span><span class="t"></span><span class="d"></span>';
+    li.querySelector('.n').textContent = it.type === 'pause' ? '' : it.nr ?? '';
+    li.querySelector('.t').textContent = it.name;
+    li.querySelector('.d').textContent = it.detail && it.type !== 'pause' ? it.detail.replace('Tävlingsprogram', 'TP') : '';
+    li.addEventListener('click', () => send({ index: i }));
+    $('list').append(li);
+  });
+}
+
+function render() {
+  const it = items()[state.index];
+  const live = isLive();
+  $('status').textContent = live ? 'LIVE' : state.visible ? 'AUTO-DOLD' : 'DOLD';
+  $('status').classList.toggle('live', live);
+  $('nowName').textContent = it ? `${label(it)} · ${it.name}` : '–';
+  $('nowSub').textContent = it ? [it.detail, it.trainers && `Tränare: ${it.trainers}`].filter(Boolean).join(' · ') : '';
+  const nx = items()[state.index + 1];
+  $('upNext').innerHTML = '';
+  if (nx) { $('upNext').append('Nästa: '); const b = document.createElement('b'); b.textContent = `${label(nx)} · ${nx.name}`; $('upNext').append(b); }
+  else $('upNext').textContent = 'Sista punkten i programmet.';
+
+  $('toggle').textContent = live ? 'DÖLJ' : 'VISA';
+  $('toggle').className = live ? 'hide' : 'show';
+  $('prev').disabled = state.index <= 0;
+  $('next').disabled = state.index >= items().length - 1;
+  document.querySelectorAll('#autoHide button').forEach((b) => b.classList.toggle('on', Number(b.dataset.s) === state.autoHide));
+
+  document.querySelectorAll('#list li').forEach((li) => {
+    const i = Number(li.dataset.i);
+    li.classList.toggle('cur', i === state.index);
+    li.classList.toggle('live', i === state.index && live);
+    li.classList.toggle('done', i < state.index);
+  });
+}
+
+function scrollToCurrent() {
+  document.querySelector('#list li.cur')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+async function send(patch) {
+  busy = true;
+  try {
+    const res = await fetch('/api/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': localStorage.getItem('julshowKey') || '' },
+      body: JSON.stringify(patch),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { $('keyForm').hidden = false; $('keyInput').focus(); setConn(false, 'Nyckel krävs'); return; }
+    if (!res.ok) { setConn(false, data.error || `Fel ${res.status}`); return; }
+    $('keyForm').hidden = true;
+    state = data; checkStore(res); setConn(true, 'Ansluten');
+    await syncSchedule();
+    render(); scrollToCurrent();
+  } catch {
+    setConn(false, 'Ingen kontakt');
+  } finally { busy = false; }
+}
+
+function checkStore(res) {
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const memory = res.headers.get('X-Store') === 'memory';
+  $('warn').hidden = !(memory && !local);
+  $('warn').textContent = 'Ingen databas kopplad (Upstash Redis). Styrningen fungerar inte pålitligt på Vercel förrän den är kopplad.';
+}
+
+async function poll() {
+  if (!busy) {
+    try {
+      const res = await fetch('/api/state', { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      const moved = data.index !== state.index;
+      state = data; checkStore(res);
+      await syncSchedule();
+      if (!$('connText').textContent.startsWith('Nyckel')) setConn(true, 'Ansluten');
+      render(); if (moved) scrollToCurrent();
+    } catch (e) { setConn(false, e.message || 'Ingen kontakt'); }
+  }
+  setTimeout(poll, 2000);
+}
+
+const next = () => state.index < items().length - 1 && send({ index: state.index + 1, visible: true });
+const prev = () => state.index > 0 && send({ index: state.index - 1 });
+const toggle = () => (isLive() ? send({ visible: false }) : send({ visible: true, replay: true }));
+const replay = () => send({ visible: true, replay: true });
+
+$('next').onclick = next; $('prev').onclick = prev; $('toggle').onclick = toggle; $('replay').onclick = replay;
+document.querySelectorAll('#autoHide button').forEach((b) => (b.onclick = () => send({ autoHide: Number(b.dataset.s) })));
+$('keyForm').onsubmit = (e) => { e.preventDefault(); localStorage.setItem('julshowKey', $('keyInput').value.trim()); $('keyForm').hidden = true; setConn(true, 'Nyckel sparad'); };
+
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.repeat) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  else if (e.key === ' ') { e.preventDefault(); toggle(); }
+  else if (e.key.toLowerCase() === 'r') replay();
+});
+
+// Släpp fokus efter klick så att mellanslag inte trycker knappen en gång till.
+document.addEventListener('click', (e) => e.target.closest('button')?.blur());
+
+setInterval(render, 500); // uppdaterar AUTO-DOLD-status
+
+// Hämtar programmet igen när det har redigerats (state.scheduleVersion ändras vid varje sparning).
+let loadedVersion = null;
+async function loadSchedule() {
+  let res = await fetch('/api/schedule', { cache: 'no-store' });
+  if (!res.ok) res = await fetch(`/schedule.json?t=${Date.now()}`, { cache: 'no-store' });
+  schedule = await res.json();
+  document.title = `${schedule.event} – styrning`;
+  $('title').textContent = `${schedule.event} · Styrning`;
+  buildList();
+}
+async function syncSchedule() {
+  const v = state.scheduleVersion ?? '';
+  if (loadedVersion !== null && v !== loadedVersion) { loadedVersion = v; await loadSchedule(); }
+  loadedVersion = v;
+}
+
+(async () => {
+  await loadSchedule();
+  render(); poll();
+})();
+</script>
+</body>
+</html>

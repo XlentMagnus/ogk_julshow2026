@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380">
+  <!-- Söt gymnast som utför rytmisk gymnastik med band. Egen illustration. -->
+  <defs>
+    <linearGradient id="g-band" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#f4c95d"/><stop offset="1" stop-color="#e6a400"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="150" cy="362" rx="62" ry="10" fill="#000" opacity=".22"/>
+
+  <!-- bandet -->
+  <path d="M238 66C268 28 306 46 296 82c-8 30-50 30-44 4 6-24 54-18 52 22-2 40-46 52-72 34-24-16-6-46 14-34 24 14 16 66-10 98-22 28-28 64-8 96"
+        fill="none" stroke="url(#g-band)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- pinne -->
+  <path d="M210 112L238 66" stroke="#3a2a22" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- ståbenet på tå -->
+  <path d="M144 228l-2 58 4 56" stroke="#f8d4bd" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <path d="M141 340c2 8 8 12 14 12" stroke="#f8d4bd" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <!-- böjt ben (passé), tån vid knät -->
+  <path d="M160 226l34 36-40 16" stroke="#f8d4bd" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M154 278l-10 2" stroke="#f8d4bd" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- vänster arm ut åt sidan -->
+  <path d="M128 168c-18 6-34 4-50-8" stroke="#f8d4bd" stroke-width="11" stroke-linecap="round" fill="none"/>
+  <circle cx="76" cy="158" r="7" fill="#f8d4bd"/>
+  <!-- höger arm upp mot pinnen -->
+  <path d="M170 164c14-14 26-30 38-50" stroke="#f8d4bd" stroke-width="11" stroke-linecap="round" fill="none"/>
+  <circle cx="209" cy="112" r="7" fill="#f8d4bd"/>
+
+  <!-- dräkt -->
+  <path d="M130 158c6-6 14-8 20-8s14 2 20 8c2 22-2 44-6 60 6 6 8 12 6 18h-40c-2-6 0-12 6-18-4-16-8-38-6-60z" fill="#d0182f"/>
+  <path d="M136 220c-12 4-18 12-18 18 14 4 50 4 64 0 0-6-6-14-18-18z" fill="#d0182f"/>
+  <path d="M118 238c14 4 50 4 64 0" stroke="#f4c95d" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <g fill="#fff4c7">
+    <circle cx="142" cy="178" r="2.6"/><circle cx="158" cy="190" r="2.6"/><circle cx="146" cy="202" r="2.6"/>
+    <circle cx="160" cy="172" r="2"/><circle cx="152" cy="214" r="2"/>
+  </g>
+
+  <!-- hals och huvud -->
+  <rect x="144" y="136" width="12" height="18" rx="5" fill="#f1c4a8"/>
+  <!-- hästsvans -->
+  <path d="M176 70c22-2 34 14 30 34-3 16-14 26-22 30 6-12 8-26 0-38-4-6-8-10-8-26z" fill="#7a4524"/>
+  <circle cx="150" cy="104" r="38" fill="#f8d4bd"/>
+  <!-- hår -->
+  <path d="M112 104c-2-26 16-44 38-44s40 18 38 44c-8-14-20-22-34-24-6 8-18 14-30 14-6 0-10 4-12 10z" fill="#8a4f2b"/>
+  <circle cx="150" cy="58" r="15" fill="#8a4f2b"/>
+  <!-- rosett -->
+  <path d="M150 50l-18-10v20zM150 50l18-10v20z" fill="#d0182f"/>
+  <circle cx="150" cy="50" r="5" fill="#a8101f"/>
+  <!-- ögon (glada, stängda) -->
+  <path d="M130 110c3 4 9 4 12 0" stroke="#2b1a14" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M158 110c3 4 9 4 12 0" stroke="#2b1a14" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <!-- kinder och mun -->
+  <circle cx="126" cy="120" r="7" fill="#ff8d9b" opacity=".6"/>
+  <circle cx="174" cy="120" r="7" fill="#ff8d9b" opacity=".6"/>
+  <path d="M144 124c4 5 8 5 12 0" stroke="#b5474f" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+
+  <!-- glitter runt bandet -->
+  <g fill="#fff">
+    <path d="M286 140l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+    <path d="M220 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+    <path d="M270 220l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+  </g>
+</svg>

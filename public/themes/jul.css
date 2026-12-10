@@ -1,0 +1,120 @@
+/* Jul – samma tavla som Tävling, i julrött och granngrönt.
+   Snö ligger på överkanten av varje skylt. */
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; src: url(/fonts/barlow-condensed-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url(/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url(/fonts/barlow-condensed-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; src: url(/fonts/barlow-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; src: url(/fonts/barlow-latin-600-normal.woff2) format("woff2"); }
+
+:root {
+  --red: #c8102e;
+  --pine: #0e4a2c;
+  --gold: #f4c95d;
+  --ink: #12261b;
+  /* Snötäcke: en vit, ojämn kant med lite blåskugga under, upprepas i sidled */
+  --snow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 30'%3E%3Cpath fill='%23cfdcec' transform='translate(0 3)' d='M0 0H200V12C190 12 186 22 176 22C166 22 168 13 156 13C142 13 146 19 132 19C118 19 122 9 108 9C96 9 98 24 84 24C72 24 74 12 60 12C48 12 50 17 38 17C26 17 26 8 14 8C6 8 4 12 0 12Z'/%3E%3Cpath fill='%23fff' d='M0 0H200V12C190 12 186 22 176 22C166 22 168 13 156 13C142 13 146 19 132 19C118 19 122 9 108 9C96 9 98 24 84 24C72 24 74 12 60 12C48 12 50 17 38 17C26 17 26 8 14 8C6 8 4 12 0 12Z'/%3E%3C/svg%3E");
+  --slant: 28px;
+  --shape: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+  --shape-closed-x: polygon(var(--slant) 0, var(--slant) 0, 0 100%, 0 100%);
+  --shape-closed-y: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+  --pop: cubic-bezier(.3, 1.45, .5, 1);
+  --snap: cubic-bezier(.75, 0, .2, 1);
+}
+body { font-family: "Barlow", "Segoe UI", system-ui, sans-serif; }
+
+/* ---------- Namnskylt ---------- */
+.lt { left: 96px; bottom: 84px; }
+.lt .card { position: relative; filter: drop-shadow(0 14px 28px rgba(5, 12, 45, .45)); }
+.lt .inner { display: flex; align-items: stretch; }
+.lt .logo { position: relative; z-index: 2; align-self: center; height: 196px; width: auto; margin-right: -22px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
+.lt .bignr {
+  display: flex; align-items: center; justify-content: center;
+  min-width: 150px; padding: 0 34px 0 40px;
+  padding-top: 24px;
+  background: var(--snow) 0 0 / 260px 39px repeat-x, linear-gradient(180deg, #d81a36, #a30d22);
+  color: #fff;
+  font: 800 132px/1 "Barlow Condensed", sans-serif; letter-spacing: -.02em;
+  text-shadow: 0 3px 0 rgba(90, 0, 10, .35);
+  clip-path: var(--shape);
+}
+.lt .text { display: flex; flex-direction: column; margin-left: -14px; clip-path: var(--shape); min-width: 560px; max-width: 1160px; }
+.lt .meta { display: none; }
+.lt .name {
+  --name-max: 980px;
+  background: var(--snow) 37px 0 / 260px 39px repeat-x, var(--pine); padding: 42px 76px 14px 52px;
+  font: 800 72px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .005em; white-space: nowrap;
+}
+.lt .detail { background: var(--pine); padding: 0 76px 16px 52px; margin-top: -6px; font: 600 32px/1.1 "Barlow Condensed", sans-serif; color: var(--gold); }
+.lt .trainers {
+  flex: 1; background: #fff; color: var(--ink);
+  padding: 12px 76px 14px 52px; font-size: 25px; font-weight: 500; line-height: 1.3;
+  border-top: 5px solid var(--gold);
+}
+.lt .trainers b { font-weight: 600; color: var(--red); margin-right: 10px; }
+
+.lt.in .logo  { opacity: 0; animation: jPop .55s .05s var(--pop) forwards; }
+.lt.in .bignr { clip-path: var(--shape-closed-y); animation: jRise .45s .15s var(--snap) forwards; }
+.lt.in .text  { clip-path: var(--shape-closed-x); animation: jWipe .6s .3s var(--snap) forwards; }
+.lt.in .name, .lt.in .detail { opacity: 0; animation: jSlide .45s .55s cubic-bezier(.2, .8, .2, 1) forwards; }
+.lt.in .detail { animation-delay: .62s; }
+.lt.in .trainers > * { opacity: 0; animation: jFade .4s .75s ease-out forwards; }
+
+.lt.out .text  { animation: jWipeOut .35s var(--snap) forwards; }
+.lt.out .bignr { animation: jRiseOut .3s .15s var(--snap) forwards; }
+.lt.out .logo  { animation: jFadeOut .3s .2s ease-in forwards; }
+
+/* ---------- Paus ---------- */
+/* Samma upplägg som Klassisk-pausen: logga överst, centrerad text. Granngrönt med snö på taket. */
+.pause { left: 50%; bottom: 100px; transform: translateX(-50%); }
+.pause .ppanel {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  position: relative; z-index: 1;
+  min-width: 680px; padding: 52px 90px 30px;
+  background: var(--snow) 0 0 / 260px 39px repeat-x, linear-gradient(180deg, #105634 0%, var(--pine) 55%, #0a3a22 100%);
+  border-bottom: 12px solid var(--red);
+  box-shadow: inset 0 -5px 0 var(--gold), 0 18px 50px rgba(0, 0, 0, .4);
+}
+.pause .pbody { display: contents; }
+.pause .logo { order: 0; height: 112px; width: auto; margin-bottom: 6px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
+.pause .event { order: 1; font: 600 30px/1.1 "Barlow Condensed", sans-serif; color: var(--gold); letter-spacing: .04em; }
+/* Röd banderoll bakom PAUS, som sticker ut utanför skylten med vikta ändar */
+.pause .ptitle {
+  order: 2; position: relative; align-self: stretch; margin: 10px -122px 16px; padding: 12px 0 6px;
+  background: linear-gradient(180deg, #df1f3b, #a30d22);
+  border-top: 4px solid var(--gold); border-bottom: 4px solid var(--gold);
+  box-shadow: 0 8px 16px rgba(60, 0, 10, .35);
+  font: 800 128px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .08em;
+  text-shadow: 0 5px 0 rgba(90, 0, 10, .45);
+}
+.pause .ptitle::before, .pause .ptitle::after { content: ""; position: absolute; bottom: -22px; border-top: 18px solid #5e0612; }
+.pause .ptitle::before { left: 0; border-left: 32px solid transparent; }
+.pause .ptitle::after  { right: 0; border-right: 32px solid transparent; }
+
+/* Tomte och gymnast på var sin sida om skylten */
+.pause .deco { display: block; position: absolute; z-index: 2; bottom: -26px; height: 330px; width: auto; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .35)); }
+.pause .deco-left  { left: -250px; transform-origin: 50% 100%; }
+.pause .deco-right { right: -250px; height: 350px; transform-origin: 45% 95%; }
+.pause.in .deco-left  { opacity: 0; animation: jHop .7s .45s var(--pop) forwards, jBob 3.2s 1.2s ease-in-out infinite; }
+.pause.in .deco-right { opacity: 0; animation: jHop .7s .6s var(--pop) forwards, jSway 3.6s 1.3s ease-in-out infinite; }
+@keyframes jHop  { from { opacity: 0; transform: translateY(60px) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes jBob  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes jSway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.pause .sub { order: 3; font: 700 40px/1.1 "Barlow Condensed", sans-serif; color: rgba(255, 255, 255, .92); }
+.pause .next { order: 4; align-self: stretch; margin-top: 20px; padding: 16px 0 8px; border-top: 1px solid rgba(244, 201, 93, .35); font-size: 26px; color: rgba(255, 255, 255, .85); }
+.pause .next b { color: var(--gold); font-weight: 600; }
+.pause .sub:empty, .pause .next:empty { display: none; }
+
+.pause.in  { animation: jPauseIn .6s cubic-bezier(.2, .8, .2, 1) forwards; }
+.pause.in .logo { opacity: 0; animation: jPop .55s .25s var(--pop) forwards; }
+.pause.out { animation: jPauseOut .4s ease-in forwards; }
+@keyframes jPauseIn  { from { opacity: 0; transform: translate(-50%, 30px) scale(.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes jPauseOut { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, 20px); } }
+
+@keyframes jPop     { from { opacity: 0; transform: scale(.55) rotate(-10deg); } to { opacity: 1; transform: none; } }
+@keyframes jRise    { from { clip-path: var(--shape-closed-y); } to { clip-path: var(--shape); } }
+@keyframes jRiseOut { from { clip-path: var(--shape); } to { clip-path: var(--shape-closed-y); } }
+@keyframes jWipe    { from { clip-path: var(--shape-closed-x); } to { clip-path: var(--shape); } }
+@keyframes jWipeOut { from { clip-path: var(--shape); } to { clip-path: var(--shape-closed-x); } }
+@keyframes jSlide   { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes jFade    { from { opacity: 0; } to { opacity: 1; } }
+@keyframes jFadeOut { from { opacity: 1; } to { opacity: 0; transform: scale(.9); } }

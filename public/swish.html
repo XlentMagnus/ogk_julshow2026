@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Julshow – Swish</title>
+<meta name="viewport" content="width=1920, height=1080">
+<!-- Swish-skylt i julstil. Browser Source 1920 × 1080, eller använd PNG-bilden i grafik/. -->
+<style>
+  @font-face { font-family: "Barlow Condensed"; font-weight: 600; src: url(/fonts/barlow-condensed-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url(/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url(/fonts/barlow-condensed-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 500; src: url(/fonts/barlow-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 600; src: url(/fonts/barlow-latin-600-normal.woff2) format("woff2"); }
+  :root {
+    --red: #c8102e; --pine: #0e4a2c; --gold: #f4c95d;
+    --snow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 30'%3E%3Cpath fill='%23cfdcec' transform='translate(0 3)' d='M0 0H200V12C190 12 186 22 176 22C166 22 168 13 156 13C142 13 146 19 132 19C118 19 122 9 108 9C96 9 98 24 84 24C72 24 74 12 60 12C48 12 50 17 38 17C26 17 26 8 14 8C6 8 4 12 0 12Z'/%3E%3Cpath fill='%23fff' d='M0 0H200V12C190 12 186 22 176 22C166 22 168 13 156 13C142 13 146 19 132 19C118 19 122 9 108 9C96 9 98 24 84 24C72 24 74 12 60 12C48 12 50 17 38 17C26 17 26 8 14 8C6 8 4 12 0 12Z'/%3E%3C/svg%3E");
+    --soft: cubic-bezier(.2, .8, .2, 1);
+  }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  body { font-family: "Barlow", "Segoe UI", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+  body.still .card { animation: none; opacity: 1; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+
+  .card {
+    position: absolute; left: 50%; top: 50%; width: 1100px; transform: translate(-50%, -50%);
+    opacity: 0; animation: cardIn .7s .1s var(--soft) forwards;
+  }
+  .panel {
+    position: relative; padding: 46px 80px 40px;
+    background: var(--snow) 0 0 / 260px 39px repeat-x, linear-gradient(180deg, #105634 0%, var(--pine) 50%, #0a3a22 100%);
+    border-bottom: 12px solid var(--red);
+    box-shadow: inset 0 -5px 0 var(--gold), 0 24px 60px rgba(0, 0, 0, .45);
+  }
+  .head { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .head img { height: 80px; width: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
+  .event { font: 700 36px/1 "Barlow Condensed", sans-serif; color: var(--gold); letter-spacing: .03em; }
+
+  .banner {
+    position: relative; margin: 14px -112px 30px; padding: 10px 0 4px; text-align: center;
+    background: linear-gradient(180deg, #df1f3b, #a30d22);
+    border-top: 4px solid var(--gold); border-bottom: 4px solid var(--gold);
+    box-shadow: 0 8px 16px rgba(60, 0, 10, .35);
+    font: 800 80px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .05em;
+    text-shadow: 0 4px 0 rgba(90, 0, 10, .45);
+  }
+  .banner::before, .banner::after { content: ""; position: absolute; bottom: -22px; border-top: 18px solid #5e0612; }
+  .banner::before { left: 0; border-left: 32px solid transparent; }
+  .banner::after  { right: 0; border-right: 32px solid transparent; }
+
+  .body { display: grid; grid-template-columns: auto 1fr; gap: 48px; align-items: center; }
+  .qr { background: #fff; padding: 14px; box-shadow: 0 10px 24px rgba(0, 0, 0, .3); }
+  .qr img { display: block; width: 330px; height: 330px; image-rendering: pixelated; }
+  .qr p { margin: 10px 0 2px; text-align: center; font: 700 24px/1 "Barlow Condensed", sans-serif; color: #12261b; }
+
+  .text p { margin: 0; }
+  .lead { font: 700 50px/1.12 "Barlow Condensed", sans-serif; }
+  .lead q { quotes: "”" "”"; color: var(--gold); }
+  .number { display: flex; align-items: stretch; margin: 26px 0 22px; width: max-content; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .3)); }
+  .number span:first-child {
+    padding: 8px 26px 4px 30px; background: linear-gradient(180deg, #d81a36, #a30d22);
+    clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+    font: 800 34px/1.3 "Barlow Condensed", sans-serif;
+  }
+  .number span:last-child {
+    margin-left: -6px; padding: 6px 40px 2px 30px; background: #fff; color: #12261b;
+    clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+    font: 800 46px/1.15 "Barlow Condensed", sans-serif; letter-spacing: .04em;
+  }
+  .thanks { display: flex; align-items: center; gap: 14px; font: 800 64px/1 "Barlow Condensed", sans-serif; color: var(--gold); }
+  .thanks svg { width: 56px; height: 56px; filter: drop-shadow(0 4px 6px rgba(60, 0, 10, .4)); }
+  .heart { transform-origin: 50% 60%; animation: beat 1.8s 1s ease-in-out infinite; }
+  body.still .heart { animation: none; }
+
+  .fika { position: absolute; right: -96px; bottom: -48px; width: 300px; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .35)); }
+
+  @keyframes cardIn { from { opacity: 0; transform: translate(-50%, calc(-50% + 30px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  @keyframes beat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.15); } 40% { transform: scale(.97); } }
+  @media (prefers-reduced-motion: reduce) { .card { animation: none; opacity: 1; } .heart { animation: none; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="card">
+    <div class="panel">
+      <div class="head"><img src="/ogk-logo.png" alt=""><div class="event">Julshow 2026</div></div>
+      <div class="banner">Stöd gärna ÖGK</div>
+      <div class="body">
+        <div class="qr">
+          <img src="/img/swish-qr.svg" alt="QR-kod för Swish till 123 231 49 53">
+          <p>Skanna i Swish-appen</p>
+        </div>
+        <div class="text">
+          <p class="lead">med t.ex. en <q>virtuell fika</q><br>med valfritt belopp.</p>
+          <div class="number"><span>Swish</span><span>123 231 49 53</span></div>
+          <div class="thanks">Tack
+            <svg viewBox="0 0 24 24" aria-label="hjärta"><path class="heart" fill="#e0233f" d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.1 4.5 6 4.5c2.3 0 3.6 1.3 4.4 2.5.8-1.2 2.1-2.5 4.4-2.5 3.9 0 5.6 4.1 4 7.2C19.5 16.4 12 21 12 21z"/></svg>
+          </div>
+        </div>
+      </div>
+      <img class="fika" src="/img/fika.svg" alt="">
+    </div>
+  </div>
+</div>
+<script>
+  const fit = () => document.getElementById('stage').style.transform = `scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`;
+  addEventListener('resize', fit); fit();
+  if (new URLSearchParams(location.search).has('still')) document.body.classList.add('still');
+</script>
+</body>
+</html>

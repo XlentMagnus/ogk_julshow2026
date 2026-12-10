@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Julshow – grafik</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d1420; color: #e9eef6; font: 500 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 520px; padding: 24px; }
+  h1 { font-size: 22px; margin: 0 0 16px; }
+  a { display: block; padding: 14px 16px; margin-bottom: 10px; border-radius: 10px; background: #152033; border: 1px solid #24324a; color: #e9eef6; text-decoration: none; }
+  a:hover { background: #1b2a42; }
+  small { display: block; color: #8b9ab3; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Julshow – grafik för OBS</h1>
+  <a href="/control">Styrning<small>Lägg som Custom Browser Dock i OBS, eller öppna i mobilen.</small></a>
+  <a href="/edit">Redigera program<small>Ändra ordning, namn och tränare. Grafiken uppdateras när du sparar.</small></a>
+  <a href="/overlay">Overlay<small>Browser Source i OBS, 1920 × 1080. Genomskinlig bakgrund.</small></a>
+  <a href="/program">Dagens program<small>Lista före showen som bläddrar 8 punkter i taget. Egen Browser Source, 1920 × 1080.</small></a>
+  <a href="/program?bg=1">Dagens program med bakgrund<small>Samma lista med julbakgrund och snöfall, när ingen kamera ska synas.</small></a>
+  <a href="/program?bg=1&del=2">Efter pausen<small>Samma lista men bara andra halvan, att loopa under pausen.</small></a>
+  <a href="/swish">Swish-skylt<small>QR-kod för en virtuell fika. Browser Source 1920 × 1080, eller PNG-bilden i grafik/.</small></a>
+  <a href="/overlay?demo">Förhandsvisning<small>Bläddrar igenom programmet var 5:e sekund, utan styrning.</small></a>
+</main>
+</body>
+</html>

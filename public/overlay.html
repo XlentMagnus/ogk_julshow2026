@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Julshow – overlay</title>
+<meta name="viewport" content="width=1920, height=1080">
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  body { color: #fff; -webkit-font-smoothing: antialiased; }
+  body.preview {
+    background:
+      radial-gradient(ellipse 60% 70% at 50% 35%, rgba(255, 220, 170, .35), transparent 70%),
+      linear-gradient(180deg, #2b2f3a 0%, #1a1c22 62%, #3a2f27 62.2%, #2a231e 100%);
+  }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  .lt, .pause { position: absolute; visibility: hidden; }
+  .lt.in, .lt.out, .pause.in, .pause.out { visibility: visible; }
+  [hidden] { display: none !important; }
+  .bignr, .flake, .bar, .deco { display: none; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0s !important; } }
+</style>
+<link rel="stylesheet" id="themeCss">
+</head>
+<body>
+<div id="stage">
+  <div class="lt" id="lt">
+    <div class="bar"></div>
+    <div class="card">
+      <svg class="flake" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" aria-hidden="true">
+        <g id="arm"><path d="M50 50V6M50 20l-9-9M50 20l9-9M50 34l-12-10M50 34l12-10"/></g>
+        <use href="#arm" transform="rotate(60 50 50)"/><use href="#arm" transform="rotate(120 50 50)"/>
+        <use href="#arm" transform="rotate(180 50 50)"/><use href="#arm" transform="rotate(240 50 50)"/>
+        <use href="#arm" transform="rotate(300 50 50)"/>
+      </svg>
+      <div class="inner">
+        <img class="logo" id="ltLogo" alt="" hidden>
+        <div class="bignr" id="ltBigNr"></div>
+        <div class="text">
+          <div class="line meta"><span class="nr" id="ltNr"></span><span class="event" id="ltEvent"></span></div>
+          <div class="line name" id="ltName"></div>
+          <div class="line detail" id="ltDetail"></div>
+          <div class="line trainers" id="ltTrainers"><b>Tränare</b><span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pause" id="pause">
+    <img class="deco deco-left" src="/img/tomte.svg" alt="">
+    <img class="deco deco-right" src="/img/gymnast.svg" alt="">
+    <div class="ppanel">
+      <img class="logo" id="pLogo" alt="" hidden>
+      <div class="ptitle" id="pTitle">Paus</div>
+      <div class="pbody">
+        <div class="event" id="pEvent"></div>
+        <div class="sub" id="pSub"></div>
+        <div class="next" id="pNext"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const THEMES = ['jul'];
+const params = new URLSearchParams(location.search);
+const DEMO = params.has('demo');
+const LOCKED = THEMES.includes(params.get('style')) ? params.get('style') : null;
+if (DEMO || params.has('preview')) document.body.classList.add('preview');
+
+const $ = (id) => document.getElementById(id);
+const lt = $('lt'), pause = $('pause');
+let schedule = { event: '', items: [] };
+let shownKey = null, hideTimer = null, swapTimer = null, theme = null;
+
+function fitStage() {
+  $('stage').style.transform = `scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`;
+}
+addEventListener('resize', fitStage); fitStage();
+
+// Byter stilmall och väntar tills den (och dess typsnitt) är laddad.
+function setTheme(name) {
+  name = THEMES.includes(name) ? name : 'jul';
+  if (name === theme) return Promise.resolve(false);
+  theme = name;
+  document.body.dataset.theme = name;
+  const link = $('themeCss');
+  return new Promise((resolve) => {
+    link.onload = link.onerror = () => document.fonts.ready.then(() => resolve(true));
+    link.href = `/themes/${name}.css`;
+  });
+}
+
+function fillAct(item) {
+  $('ltNr').textContent = item.nr != null ? `Nr ${item.nr}` : '';
+  $('ltBigNr').textContent = item.nr ?? '';
+  $('ltBigNr').hidden = item.nr == null;
+  $('ltEvent').textContent = schedule.event || '';
+  $('ltDetail').textContent = item.detail || '';
+  $('ltDetail').hidden = !item.detail;
+  $('ltTrainers').querySelector('span').textContent = item.trainers || '';
+  $('ltTrainers').hidden = !item.trainers;
+  const name = $('ltName');
+  const span = document.createElement('span');
+  span.textContent = item.name || '';
+  name.replaceChildren(span);
+  name.style.fontSize = '';
+  // Krymp långa namn så att de får plats på en rad (maxbredd sätts per stil).
+  const max = parseFloat(getComputedStyle(name).getPropertyValue('--name-max')) || 900;
+  let size = parseFloat(getComputedStyle(name).fontSize);
+  while (span.offsetWidth > max && size > 34) name.style.fontSize = `${(size -= 2)}px`;
+}
+
+function fillPause(item, index) {
+  $('pEvent').textContent = schedule.event || '';
+  $('pTitle').textContent = item.name || 'Paus';
+  $('pSub').textContent = item.detail || '';
+  const next = schedule.items.slice(index + 1).find((i) => i.type !== 'pause');
+  $('pNext').innerHTML = '';
+  if (next) {
+    $('pNext').append('Efter pausen: ');
+    const b = document.createElement('b'); b.textContent = next.name; $('pNext').append(b);
+  }
+}
+
+const isShowing = () => lt.classList.contains('in') || pause.classList.contains('in');
+
+function hideAll() {
+  clearTimeout(hideTimer);
+  for (const el of [lt, pause]) {
+    if (el.classList.contains('in')) { el.classList.remove('in'); el.classList.add('out'); }
+  }
+}
+
+function show(index, autoHide) {
+  const item = schedule.items[index];
+  clearTimeout(hideTimer); clearTimeout(swapTimer);
+  if (!item) return hideAll();
+  const reveal = () => {
+    const isPause = item.type === 'pause';
+    const el = isPause ? pause : lt;
+    isPause ? fillPause(item, index) : fillAct(item);
+    lt.classList.remove('in', 'out'); pause.classList.remove('in', 'out');
+    void el.offsetWidth; // starta om animationen
+    el.classList.add('in');
+    if (autoHide > 0 && !isPause) hideTimer = setTimeout(hideAll, autoHide * 1000);
+  };
+  if (isShowing()) { hideAll(); swapTimer = setTimeout(reveal, 650); } else reveal();
+}
+
+// Uppdatera texten på en skylt som redan visas, utan ny animation (när programmet redigerats).
+function refreshShown() {
+  const [, idx] = (shownKey || '').split(':');
+  const item = schedule.items[Number(idx)];
+  if (!item || !isShowing()) return;
+  if (item.type === 'pause' && pause.classList.contains('in')) fillPause(item, Number(idx));
+  else if (item.type !== 'pause' && lt.classList.contains('in')) fillAct(item);
+}
+
+let scheduleVersion = null;
+async function apply(state) {
+  if (!DEMO && scheduleVersion !== null && state.scheduleVersion !== scheduleVersion) {
+    scheduleVersion = state.scheduleVersion;
+    await loadSchedule();
+    refreshShown();
+  }
+  scheduleVersion = state.scheduleVersion ?? '';
+  const changed = await setTheme(LOCKED || state.theme);
+  if (changed) { clearTimeout(swapTimer); lt.classList.remove('in', 'out'); pause.classList.remove('in', 'out'); shownKey = null; }
+  if (!state.visible) {
+    if (shownKey !== null) { clearTimeout(swapTimer); hideAll(); shownKey = null; }
+    return;
+  }
+  const key = `${state.showId}:${state.index}`;
+  if (key === shownKey) return;
+  shownKey = key;
+  show(state.index, state.autoHide);
+}
+
+async function loadSchedule() {
+  try {
+    let res = await fetch('/api/schedule', { cache: 'no-store' });
+    if (!res.ok) res = await fetch(`/schedule.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) schedule = await res.json();
+  } catch {}
+  for (const id of ['ltLogo', 'pLogo']) {
+    const img = $(id);
+    if (schedule.logo) { if (img.getAttribute('src') !== schedule.logo) img.src = schedule.logo; img.hidden = false; }
+    else img.hidden = true;
+  }
+}
+
+async function poll() {
+  try {
+    const res = await fetch('/api/state', { cache: 'no-store' });
+    if (res.ok) await apply(await res.json());
+  } catch {}
+  setTimeout(poll, 1000);
+}
+
+(async () => {
+  await loadSchedule();
+  setInterval(loadSchedule, 60000);
+  if (DEMO) {
+    // Bläddrar igenom schemat utan server, för att testa utseendet.
+    await setTheme(LOCKED || 'jul');
+    let i = Number(params.get('demo')) || 0, n = 0;
+    const tick = () => { apply({ visible: true, index: i, showId: n++, autoHide: 0, theme: LOCKED }); i = (i + 1) % schedule.items.length; };
+    tick(); setInterval(tick, 5000);
+  } else {
+    poll();
+  }
+})();
+</script>
+</body>
+</html>
