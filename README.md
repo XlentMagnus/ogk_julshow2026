@@ -33,8 +33,8 @@ Spara den här sidan som backup. Alla adresser fungerar direkt i en webbläsare 
 | [https://ogkjulshow2026.vercel.app/overlay?visa=skylt](https://ogkjulshow2026.vercel.app/overlay?visa=skylt) | Bara namnskyltar (om du vill placera dem separat) | Browser | 1600 × 300 |
 | [https://ogkjulshow2026.vercel.app/overlay?visa=paus](https://ogkjulshow2026.vercel.app/overlay?visa=paus) | Bara pausskylten (om du vill placera den separat) | Browser | 1400 × 640 |
 | [https://ogkjulshow2026.vercel.app/overlay?helbild=1](https://ogkjulshow2026.vercel.app/overlay?helbild=1) | Gammal layout: allt färdigplacerat i hel bild, namnskylt nere till vänster | Browser + Cmd+F | 1920 × 1080 |
-| [https://ogkjulshow2026.vercel.app/live?klocka=1](https://ogkjulshow2026.vercel.app/live?klocka=1) | Direkt-markering: ÖGK-loggan, "ÖGK TV", "Direkt" och klocka. Lägg i övre högra hörnet | Browser | 560 × 180 |
-| [https://ogkjulshow2026.vercel.app/live](https://ogkjulshow2026.vercel.app/live) | Samma, utan klocka | Browser | 560 × 180 |
+| [https://ogkjulshow2026.vercel.app/live?klocka=1](https://ogkjulshow2026.vercel.app/live?klocka=1) | Direkt-markering: ÖGK-loggan, "Direkt" och klocka. Lägg i övre högra hörnet | Browser | 560 × 150 |
+| [https://ogkjulshow2026.vercel.app/live](https://ogkjulshow2026.vercel.app/live) | Samma, utan klocka | Browser | 560 × 150 |
 
 **I pausen**
 
@@ -178,15 +178,15 @@ Exempel: `https://ogkjulshow2026.vercel.app/paus?sek=10&swish=15`
 
 ## Direkt-markering
 
-https://ogkjulshow2026.vercel.app/live visar ÖGK-loggan med "ÖGK TV" och en röd "Direkt"-skylt med pulserande prick, som TV-kanalernas hörnlogga.
-Lägg den som Browser Source med bredd **560** och höjd **180** och dra den till övre högra hörnet. Den ligger uppe till vänster i källan.
+https://ogkjulshow2026.vercel.app/live visar ÖGK-loggan med en röd "Direkt"-skylt med snö och pulserande prick, som TV-kanalernas hörnlogga.
+Lägg den som Browser Source med bredd **560** och höjd **150** och dra den till övre högra hörnet. Den ligger uppe till vänster i källan.
 Lägg den i alla scener där den ska synas, eller i en egen scen som du lägger in som källa i de andra scenerna.
 
 | Tillägg | Gör |
 |---|---|
 | `?klocka=1` | Visar klockan bredvid "Direkt" |
 | `?text=LIVE` | Annan text i den röda skylten |
-| `?kanal=ÖGK%20Play` | Annan kanaltext än "ÖGK TV" (`%20` = mellanslag) |
+| `?kanal=ÖGK%20TV` | Lägger till en kanaltext ovanför, t.ex. "ÖGK TV" (`%20` = mellanslag). Standard är ingen |
 
 Exempel: `https://ogkjulshow2026.vercel.app/live?klocka=1`. Som stillbild finns `grafik/Direkt-markering.png`.
 

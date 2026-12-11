@@ -6,9 +6,9 @@
 <!--
   Adress: https://ogkjulshow2026.vercel.app/live
   Liten "DIREKT"-markering med ÖGK-loggan, som TV-kanalernas hörnlogga.
-  Browser Source 560 × 180. Markeringen ligger uppe till vänster i källan, flytta den till valfritt hörn i OBS.
+  Browser Source 560 × 150. Markeringen ligger uppe till vänster i källan, flytta den till valfritt hörn i OBS.
   ?text=LIVE         annan text i den röda skylten (standard: Direkt)
-  ?kanal=ÖGK%20Play  annan kanaltext (standard: ÖGK TV)
+  ?kanal=ÖGK%20TV    lägg till en kanaltext ovanför (standard: ingen)
   ?klocka=1          visa klockan bredvid
   ?still             utan animationer (används när PNG-bilden skapas)
 -->
@@ -24,8 +24,9 @@
   body { -webkit-font-smoothing: antialiased; color: #fff; }
 
   .bug { position: absolute; left: 16px; top: 14px; display: flex; align-items: center; filter: drop-shadow(0 8px 16px rgba(5, 12, 30, .45)); }
-  .logo { position: relative; z-index: 2; height: 128px; width: auto; margin-right: -14px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35)); }
+  .logo { position: relative; z-index: 2; height: 116px; width: auto; margin-right: -12px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35)); }
   .stack { display: flex; flex-direction: column; gap: 6px; }
+  .channel:empty { display: none; }
 
   .channel {
     padding: 22px 40px 8px 32px; clip-path: var(--shape);
@@ -33,17 +34,21 @@
     font: 800 46px/1 "Barlow Condensed", sans-serif; letter-spacing: .02em; text-transform: uppercase;
     border-bottom: 4px solid var(--gold);
   }
-  .live { display: flex; align-items: stretch; margin-left: 10px; }
+  .live { display: flex; align-items: stretch; }
+  /* Röd skylt med snö på överkanten, som namnskyltarna */
   .tag {
-    display: flex; align-items: center; gap: 12px;
-    padding: 6px 32px 4px 26px; clip-path: var(--shape);
-    background: linear-gradient(180deg, #df1f3b, #a30d22);
-    font: 800 30px/1 "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 14px;
+    padding: 24px 38px 8px 30px; clip-path: var(--shape);
+    background: var(--snow) 0 0 / 180px 27px repeat-x, linear-gradient(180deg, #df1f3b, #a30d22);
+    border-bottom: 4px solid var(--gold);
+    font: 800 42px/1 "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase;
+    text-shadow: 0 3px 0 rgba(90, 0, 10, .35);
   }
-  .dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0 rgba(255, 255, 255, .7); animation: pulse 1.6s ease-out infinite; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0 rgba(255, 255, 255, .7); animation: pulse 1.6s ease-out infinite; }
   .clock {
-    margin-left: -8px; padding: 6px 28px 4px 26px; clip-path: var(--shape); background: #fff; color: var(--pine);
-    font: 800 30px/1 "Barlow Condensed", sans-serif; letter-spacing: .04em; font-variant-numeric: tabular-nums;
+    display: flex; align-items: center; margin-left: -8px; padding: 24px 30px 8px 28px; clip-path: var(--shape);
+    background: var(--snow) 0 0 / 180px 27px repeat-x, var(--pine); border-bottom: 4px solid var(--gold);
+    font: 800 42px/1 "Barlow Condensed", sans-serif; letter-spacing: .04em; font-variant-numeric: tabular-nums;
   }
   .clock:empty { display: none; }
 
@@ -62,7 +67,7 @@
 <div class="bug">
   <img class="logo" src="/ogk-logo.png" alt="ÖGK">
   <div class="stack">
-    <div class="channel" id="channel">ÖGK TV</div>
+    <div class="channel" id="channel"></div>
     <div class="live">
       <div class="tag"><span class="dot"></span><span id="label">Direkt</span></div>
       <div class="clock" id="clock"></div>
