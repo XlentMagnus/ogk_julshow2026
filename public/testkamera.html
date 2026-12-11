@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Julshow – testkamera</title>
+<!--
+  Adress: https://ogkjulshow2026.vercel.app/testkamera
+  Spelar en videoström som låtsaskamera i OBS (Browser Source 1920 × 1080), för att prova hela flödet.
+  ?src=<adress till .m3u8 eller .mp4>  egen ström
+  ?ljud=1                              med ljud (annars tyst)
+-->
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+  video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #msg { position: absolute; left: 24px; bottom: 24px; color: #fff; font: 600 22px system-ui, sans-serif; background: rgba(0,0,0,.6); padding: 8px 14px; border-radius: 6px; }
+  #msg:empty { display: none; }
+</style>
+<script src="/vendor/hls.min.js"></script>
+</head>
+<body>
+<video id="v" autoplay muted loop playsinline></video>
+<div id="msg"></div>
+<script>
+  const params = new URLSearchParams(location.search);
+  const src = params.get('src') || 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+  const video = document.getElementById('v');
+  const msg = document.getElementById('msg');
+  if (params.get('ljud') === '1') video.muted = false;
+
+  function start() {
+    if (/\.m3u8(\?|$)/.test(src) && window.Hls && Hls.isSupported()) {
+      const hls = new Hls();
+      hls.loadSource(src);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.ERROR, (_, d) => {
+        if (d.fatal) { msg.textContent = 'Strömmen gick inte att spela. Försöker igen…'; hls.destroy(); setTimeout(start, 5000); }
+      });
+      hls.on(Hls.Events.MANIFEST_PARSED, () => { msg.textContent = ''; video.play().catch(() => {}); });
+    } else {
+      video.src = src;
+      video.play().catch(() => {});
+    }
+  }
+  video.addEventListener('ended', () => { video.currentTime = 0; video.play().catch(() => {}); });
+  start();
+</script>
+</body>
+</html>

@@ -14,6 +14,7 @@ Appen ligger på **https://ogkjulshow2026.vercel.app**.
 | [https://ogkjulshow2026.vercel.app/paus](https://ogkjulshow2026.vercel.app/paus) | Pausloop: efter pausen och Swish-skylten om vartannat |
 | [https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10&del=2](https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10&del=2) | Bara efter pausen, utan Swish |
 | [https://ogkjulshow2026.vercel.app/swish?bg=1](https://ogkjulshow2026.vercel.app/swish?bg=1) | Swish-skylten med julbakgrund |
+| [https://ogkjulshow2026.vercel.app/live](https://ogkjulshow2026.vercel.app/live) | Direkt-markering: ÖGK-loggan med "ÖGK TV" och "Direkt" i ett hörn |
 | [https://ogkjulshow2026.vercel.app/overlay?demo](https://ogkjulshow2026.vercel.app/overlay?demo) | Förhandsvisning som bläddrar igenom programmet |
 | [https://ogkjulshow2026.vercel.app](https://ogkjulshow2026.vercel.app) | Startsida med länkar till allt |
 
@@ -126,6 +127,20 @@ Snöfallet fortsätter utan avbrott mellan bytena. Lägg den som Browser Source 
 | `?bg=0` | Genomskinlig bakgrund i stället för julbakgrund |
 
 Exempel: `https://ogkjulshow2026.vercel.app/paus?sek=10&swish=15`
+
+## Direkt-markering
+
+https://ogkjulshow2026.vercel.app/live visar ÖGK-loggan med "ÖGK TV" och en röd "Direkt"-skylt med pulserande prick, som TV-kanalernas hörnlogga.
+Lägg den som Browser Source med bredd **560** och höjd **180** och dra den till övre högra hörnet. Den ligger uppe till vänster i källan.
+Lägg den i alla scener där den ska synas, eller i en egen scen som du lägger in som källa i de andra scenerna.
+
+| Tillägg | Gör |
+|---|---|
+| `?klocka=1` | Visar klockan bredvid "Direkt" |
+| `?text=LIVE` | Annan text i den röda skylten |
+| `?kanal=ÖGK%20Play` | Annan kanaltext än "ÖGK TV" (`%20` = mellanslag) |
+
+Exempel: `https://ogkjulshow2026.vercel.app/live?klocka=1`. Som stillbild finns `grafik/Direkt-markering.png`.
 
 ## Swish-skylt
 

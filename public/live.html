@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Julshow – direkt</title>
+<!--
+  Adress: https://ogkjulshow2026.vercel.app/live
+  Liten "DIREKT"-markering med ÖGK-loggan, som TV-kanalernas hörnlogga.
+  Browser Source 560 × 180. Markeringen ligger uppe till vänster i källan, flytta den till valfritt hörn i OBS.
+  ?text=LIVE         annan text i den röda skylten (standard: Direkt)
+  ?kanal=ÖGK%20Play  annan kanaltext (standard: ÖGK TV)
+  ?klocka=1          visa klockan bredvid
+  ?still             utan animationer (används när PNG-bilden skapas)
+-->
+<style>
+  @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url(/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url(/fonts/barlow-condensed-latin-800-normal.woff2) format("woff2"); }
+  :root {
+    --red: #c8102e; --pine: #0e4a2c; --gold: #f4c95d;
+    --snow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 30'%3E%3Cpath fill='%23cfdcec' transform='translate(0 3)' d='M0 0H200V12C190 12 186 22 176 22C166 22 168 13 156 13C142 13 146 19 132 19C118 19 122 9 108 9C96 9 98 24 84 24C72 24 74 12 60 12C48 12 50 17 38 17C26 17 26 8 14 8C6 8 4 12 0 12Z'/%3E%3Cpath fill='%23fff' d='M0 0H200V12C190 12 186 22 176 22C166 22 168 13 156 13C142 13 146 19 132 19C118 19 122 9 108 9C96 9 98 24 84 24C72 24 74 12 60 12C48 12 50 17 38 17C26 17 26 8 14 8C6 8 4 12 0 12Z'/%3E%3C/svg%3E");
+    --shape: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  }
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  body { -webkit-font-smoothing: antialiased; color: #fff; }
+
+  .bug { position: absolute; left: 16px; top: 14px; display: flex; align-items: center; filter: drop-shadow(0 8px 16px rgba(5, 12, 30, .45)); }
+  .logo { position: relative; z-index: 2; height: 128px; width: auto; margin-right: -14px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35)); }
+  .stack { display: flex; flex-direction: column; gap: 6px; }
+
+  .channel {
+    padding: 22px 40px 8px 32px; clip-path: var(--shape);
+    background: var(--snow) 0 0 / 180px 27px repeat-x, var(--pine);
+    font: 800 46px/1 "Barlow Condensed", sans-serif; letter-spacing: .02em; text-transform: uppercase;
+    border-bottom: 4px solid var(--gold);
+  }
+  .live { display: flex; align-items: stretch; margin-left: 10px; }
+  .tag {
+    display: flex; align-items: center; gap: 12px;
+    padding: 6px 32px 4px 26px; clip-path: var(--shape);
+    background: linear-gradient(180deg, #df1f3b, #a30d22);
+    font: 800 30px/1 "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase;
+  }
+  .dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0 rgba(255, 255, 255, .7); animation: pulse 1.6s ease-out infinite; }
+  .clock {
+    margin-left: -8px; padding: 6px 28px 4px 26px; clip-path: var(--shape); background: #fff; color: var(--pine);
+    font: 800 30px/1 "Barlow Condensed", sans-serif; letter-spacing: .04em; font-variant-numeric: tabular-nums;
+  }
+  .clock:empty { display: none; }
+
+  .bug { animation: in .6s cubic-bezier(.2, .8, .2, 1) both; }
+  body.still .bug, body.still .dot { animation: none; }
+  @keyframes in { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .75); opacity: 1; }
+    60% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); opacity: .55; }
+    100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bug, .dot { animation: none; } }
+</style>
+</head>
+<body>
+<div class="bug">
+  <img class="logo" src="/ogk-logo.png" alt="ÖGK">
+  <div class="stack">
+    <div class="channel" id="channel">ÖGK TV</div>
+    <div class="live">
+      <div class="tag"><span class="dot"></span><span id="label">Direkt</span></div>
+      <div class="clock" id="clock"></div>
+    </div>
+  </div>
+</div>
+<script>
+  const params = new URLSearchParams(location.search);
+  if (params.has('still')) document.body.classList.add('still');
+  if (params.get('text')) document.getElementById('label').textContent = params.get('text').slice(0, 20);
+  if (params.get('kanal')) document.getElementById('channel').textContent = params.get('kanal').slice(0, 24);
+  if (params.get('klocka') === '1') {
+    const tick = () => document.getElementById('clock').textContent =
+      new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+    tick(); setInterval(tick, 5000);
+  }
+</script>
+</body>
+</html>
