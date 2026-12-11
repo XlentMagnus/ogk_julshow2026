@@ -3,21 +3,61 @@
 Namnskylt (lower third) och pausskylt som OBS visar som Browser Source, med styrning
 från en dock i OBS eller från mobilen.
 
-Appen ligger på **https://ogkjulshow2026.vercel.app**.
+Appen ligger på **https://ogkjulshow2026.vercel.app**. Koden ligger på https://github.com/XlentMagnus/ogk_julshow2026.
 
-| Adress | Används till |
-|---|---|
-| [https://ogkjulshow2026.vercel.app/overlay](https://ogkjulshow2026.vercel.app/overlay) | Namnskylt och pausskylt. Browser Source i OBS (1600 × 640, genomskinlig) |
-| [https://ogkjulshow2026.vercel.app/control](https://ogkjulshow2026.vercel.app/control) | Styrknappar. Custom Browser Dock i OBS, eller öppna i mobilen |
-| [https://ogkjulshow2026.vercel.app/edit](https://ogkjulshow2026.vercel.app/edit) | Redigera programmet: ordning, nummer, namn, extra rad, tränare och starttid |
-| [https://ogkjulshow2026.vercel.app/strax](https://ogkjulshow2026.vercel.app/strax) | "Sändningen börjar strax" med nedräkning |
-| [https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10](https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10) | Dagens program före showen |
-| [https://ogkjulshow2026.vercel.app/paus](https://ogkjulshow2026.vercel.app/paus) | Pausloop: efter pausen och Swish-skylten om vartannat |
-| [https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10&del=2](https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10&del=2) | Bara efter pausen, utan Swish |
-| [https://ogkjulshow2026.vercel.app/swish?bg=1](https://ogkjulshow2026.vercel.app/swish?bg=1) | Swish-skylten med julbakgrund |
-| [https://ogkjulshow2026.vercel.app/live](https://ogkjulshow2026.vercel.app/live) | Direkt-markering: ÖGK-loggan med "ÖGK TV" och "Direkt" i ett hörn |
-| [https://ogkjulshow2026.vercel.app/overlay?demo](https://ogkjulshow2026.vercel.app/overlay?demo) | Förhandsvisning som bläddrar igenom programmet |
-| [https://ogkjulshow2026.vercel.app](https://ogkjulshow2026.vercel.app) | Startsida med länkar till allt |
+## Alla adresser
+
+Spara den här sidan som backup. Alla adresser fungerar direkt i en webbläsare och i OBS.
+
+**Styrning och redigering**
+
+| Adress | Används till | I OBS | Storlek |
+|---|---|---|---|
+| [https://ogkjulshow2026.vercel.app/control](https://ogkjulshow2026.vercel.app/control) | Styrknappar: visa, dölj och nästa namnskylt. Lägg till `?key=DITT-LÖSENORD` i docken | Custom Browser Dock | – |
+| [https://ogkjulshow2026.vercel.app/edit](https://ogkjulshow2026.vercel.app/edit) | Redigera programmet: ordning, nummer, namn, extra rad, tränare och starttid | Webbläsare | – |
+| [https://ogkjulshow2026.vercel.app](https://ogkjulshow2026.vercel.app) | Startsida med länkar till allt | Webbläsare | – |
+
+**Före showen**
+
+| Adress | Används till | I OBS | Storlek |
+|---|---|---|---|
+| [https://ogkjulshow2026.vercel.app/strax](https://ogkjulshow2026.vercel.app/strax) | "Sändningen börjar strax" med nedräkning till starttiden | Browser | 1920 × 1080 |
+| [https://ogkjulshow2026.vercel.app/strax?bg=0](https://ogkjulshow2026.vercel.app/strax?bg=0) | Samma, med genomskinlig bakgrund (kamerabild bakom) | Browser | 1920 × 1080 |
+| [https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10](https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10) | Dagens program, hela listan, bläddrar 8 punkter i taget | Browser | 1920 × 1080 |
+
+**Under showen**
+
+| Adress | Används till | I OBS | Storlek |
+|---|---|---|---|
+| [https://ogkjulshow2026.vercel.app/overlay](https://ogkjulshow2026.vercel.app/overlay) | Namnskylt och pausskylt, styrs från /control. Ligger uppe till vänster i källan | Browser | 1600 × 640 |
+| [https://ogkjulshow2026.vercel.app/overlay?visa=skylt](https://ogkjulshow2026.vercel.app/overlay?visa=skylt) | Bara namnskyltar (om du vill placera dem separat) | Browser | 1600 × 300 |
+| [https://ogkjulshow2026.vercel.app/overlay?visa=paus](https://ogkjulshow2026.vercel.app/overlay?visa=paus) | Bara pausskylten (om du vill placera den separat) | Browser | 1400 × 640 |
+| [https://ogkjulshow2026.vercel.app/overlay?helbild=1](https://ogkjulshow2026.vercel.app/overlay?helbild=1) | Gammal layout: allt färdigplacerat i hel bild, namnskylt nere till vänster | Browser + Cmd+F | 1920 × 1080 |
+| [https://ogkjulshow2026.vercel.app/live?klocka=1](https://ogkjulshow2026.vercel.app/live?klocka=1) | Direkt-markering: ÖGK-loggan, "ÖGK TV", "Direkt" och klocka. Lägg i övre högra hörnet | Browser | 560 × 180 |
+| [https://ogkjulshow2026.vercel.app/live](https://ogkjulshow2026.vercel.app/live) | Samma, utan klocka | Browser | 560 × 180 |
+
+**I pausen**
+
+| Adress | Används till | I OBS | Storlek |
+|---|---|---|---|
+| [https://ogkjulshow2026.vercel.app/paus](https://ogkjulshow2026.vercel.app/paus) | Pausloop: "Efter pausen" och Swish-skylten om vartannat | Browser | 1920 × 1080 |
+| [https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10&del=2](https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10&del=2) | Bara "Efter pausen", utan Swish | Browser | 1920 × 1080 |
+| [https://ogkjulshow2026.vercel.app/swish?bg=1](https://ogkjulshow2026.vercel.app/swish?bg=1) | Swish-skylten med julbakgrund, tomte och gymnast | Browser | 1920 × 1080 |
+| [https://ogkjulshow2026.vercel.app/swish](https://ogkjulshow2026.vercel.app/swish) | Swish-skylten med genomskinlig bakgrund | Browser | 1920 × 1080 |
+
+**Test**
+
+| Adress | Används till | I OBS | Storlek |
+|---|---|---|---|
+| [https://ogkjulshow2026.vercel.app/testkamera](https://ogkjulshow2026.vercel.app/testkamera) | Låtsaskamera med en testström, för att prova hela flödet | Browser (längst ner) | 1920 × 1080 |
+| [https://ogkjulshow2026.vercel.app/overlay?demo](https://ogkjulshow2026.vercel.app/overlay?demo) | Förhandsvisning som bläddrar igenom alla namnskyltar | Webbläsare | – |
+
+**Sända till Solidsport** (OBS → Settings → Stream): Service **Custom…**, Server `rtmp://origin1.solidtango.com/origin`,
+Stream Key från evenemanget i Solidsport-admin (tre prickar → Broadcast information).
+
+**Stillbilder** (om webben inte går att nå) ligger i mappen `grafik/` i det här repot:
+`Sandningen borjar strax.png`, `Swish med bakgrund.png`, `Swish skylt.png`, `Direkt-markering.png`,
+`OGK logga transparent.png` med flera. Lägg in dem med **+ → Image** i OBS.
 
 `public/schedule.json` är ursprungsprogrammet. Det används tills någon sparar ändringar på `/edit`.
 
