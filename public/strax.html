@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Julshow – sändningen börjar strax</title>
+<meta name="viewport" content="width=1920, height=1080">
+<!--
+  Adress: https://ogkjulshow2026.vercel.app/strax
+  Skylt "Sändningen börjar strax" i julstil. Browser Source 1920 × 1080.
+  Visar nedräkning om starttid är ifylld på redigeringssidan.
+  ?bg=0       genomskinlig bakgrund i stället för julbakgrund med snöfall
+  ?figurer=0  dölj tomten och gymnasten
+  ?still      utan animationer (används när PNG-bilden skapas)
+-->
+<style>
+  @font-face { font-family: "Barlow Condensed"; font-weight: 600; src: url(/fonts/barlow-condensed-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url(/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url(/fonts/barlow-condensed-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 500; src: url(/fonts/barlow-latin-500-normal.woff2) format("woff2"); }
+  :root {
+    --red: #c8102e; --pine: #0e4a2c; --gold: #f4c95d;
+    --snow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 30'%3E%3Cpath fill='%23cfdcec' transform='translate(0 3)' d='M0 0H200V12C190 12 186 22 176 22C166 22 168 13 156 13C142 13 146 19 132 19C118 19 122 9 108 9C96 9 98 24 84 24C72 24 74 12 60 12C48 12 50 17 38 17C26 17 26 8 14 8C6 8 4 12 0 12Z'/%3E%3Cpath fill='%23fff' d='M0 0H200V12C190 12 186 22 176 22C166 22 168 13 156 13C142 13 146 19 132 19C118 19 122 9 108 9C96 9 98 24 84 24C72 24 74 12 60 12C48 12 50 17 38 17C26 17 26 8 14 8C6 8 4 12 0 12Z'/%3E%3C/svg%3E");
+    --soft: cubic-bezier(.2, .8, .2, 1);
+    --pop: cubic-bezier(.3, 1.45, .5, 1);
+  }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  body { font-family: "Barlow", "Segoe UI", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+  body.bg { background: radial-gradient(ellipse 70% 60% at 50% 40%, #173a5c 0%, #0b1d33 55%, #060f1d 100%); }
+  #snowfall { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+  body.bg #snowfall { display: block; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+
+  .card { position: absolute; left: 50%; top: 50%; width: 1100px; transform: translate(-50%, -50%); opacity: 0; animation: cardIn .7s .1s var(--soft) forwards; }
+  .panel {
+    position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 58px 90px 44px;
+    background: var(--snow) 0 0 / 260px 39px repeat-x, linear-gradient(180deg, #105634 0%, var(--pine) 50%, #0a3a22 100%);
+    border-bottom: 12px solid var(--red);
+    box-shadow: inset 0 -5px 0 var(--gold), 0 24px 60px rgba(0, 0, 0, .45);
+  }
+  .logo { height: 150px; width: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
+  .event { margin-top: 8px; font: 700 40px/1 "Barlow Condensed", sans-serif; color: var(--gold); letter-spacing: .03em; }
+
+  .banner {
+    position: relative; align-self: stretch; margin: 22px -122px 18px; padding: 16px 0 8px;
+    background: linear-gradient(180deg, #df1f3b, #a30d22);
+    border-top: 4px solid var(--gold); border-bottom: 4px solid var(--gold);
+    box-shadow: 0 8px 16px rgba(60, 0, 10, .35);
+    font: 800 96px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap;
+    text-shadow: 0 5px 0 rgba(90, 0, 10, .45);
+  }
+  .banner::before, .banner::after { content: ""; position: absolute; bottom: -22px; border-top: 18px solid #5e0612; }
+  .banner::before { left: 0; border-left: 32px solid transparent; }
+  .banner::after  { right: 0; border-right: 32px solid transparent; }
+
+  .welcome { font: 700 46px/1.15 "Barlow Condensed", sans-serif; }
+  .countdown { margin-top: 14px; padding-top: 16px; border-top: 1px solid rgba(244, 201, 93, .35); align-self: stretch; font: 700 36px/1.2 "Barlow Condensed", sans-serif; color: rgba(255, 255, 255, .9); }
+  .countdown b { color: var(--gold); }
+  .countdown:empty { display: none; }
+  .dots span { display: inline-block; animation: blink 1.4s infinite both; }
+  .dots span:nth-child(2) { animation-delay: .2s; } .dots span:nth-child(3) { animation-delay: .4s; }
+
+  .deco { position: absolute; z-index: 2; bottom: -34px; height: 360px; width: auto; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .35)); opacity: 0; }
+  .deco-left  { left: -310px; animation: hop .7s .6s var(--pop) forwards, bob 3.2s 1.4s ease-in-out infinite; }
+  .deco-right { right: -330px; height: 380px; transform-origin: 45% 95%; animation: hop .7s .75s var(--pop) forwards, sway 3.6s 1.5s ease-in-out infinite; }
+  body.nofig .deco { display: none; }
+
+  body.still .card { animation: none; opacity: 1; }
+  body.still .deco { animation: none; opacity: 1; }
+  body.still .dots span { animation: none; }
+
+  @keyframes cardIn { from { opacity: 0; transform: translate(-50%, calc(-50% + 30px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  @keyframes hop  { from { opacity: 0; transform: translateY(60px) scale(.8); } to { opacity: 1; transform: none; } }
+  @keyframes bob  { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-8px); } }
+  @keyframes sway { 0%, 100% { opacity: 1; transform: rotate(-3deg); } 50% { opacity: 1; transform: rotate(3deg); } }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .card, .deco, .dots span { animation: none !important; opacity: 1; } }
+</style>
+</head>
+<body>
+<canvas id="snowfall"></canvas>
+<div id="stage">
+  <div class="card">
+    <img class="deco deco-left" src="/img/tomte.svg" alt="">
+    <img class="deco deco-right" src="/img/gymnast.svg" alt="">
+    <div class="panel">
+      <img class="logo" src="/ogk-logo.png" alt="ÖGK">
+      <div class="event" id="event">Julshow 2026</div>
+      <div class="banner">Sändningen börjar strax</div>
+      <div class="welcome">Välkommen till ÖGK:s julshow<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+      <div class="countdown" id="countdown"></div>
+    </div>
+  </div>
+</div>
+<script>
+  const params = new URLSearchParams(location.search);
+  const still = params.has('still');
+  if (still) document.body.classList.add('still');
+  if (params.get('bg') !== '0') document.body.classList.add('bg');
+  if (params.get('figurer') === '0') document.body.classList.add('nofig');
+
+  const fit = () => document.getElementById('stage').style.transform = `scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`;
+  addEventListener('resize', fit); fit();
+
+  // Nedräkning till starttiden från redigeringssidan (visas inte i PNG-läget).
+  let schedule = {};
+  async function load() {
+    try {
+      let res = await fetch('/api/schedule', { cache: 'no-store' });
+      if (!res.ok) res = await fetch('/schedule.json', { cache: 'no-store' });
+      schedule = await res.json();
+      if (schedule.event) document.getElementById('event').textContent = schedule.event;
+    } catch {}
+    update();
+  }
+  function update() {
+    const el = document.getElementById('countdown');
+    const m = /^(\d{2}):(\d{2})$/.exec(schedule.startTime || '');
+    el.innerHTML = '';
+    if (still || !m) return;
+    const start = new Date(); start.setHours(Number(m[1]), Number(m[2]), 0, 0);
+    const mins = Math.ceil((start - Date.now()) / 60000);
+    const b = document.createElement('b'); b.textContent = `kl ${schedule.startTime}`;
+    if (mins > 1 && mins <= 120) el.append('Showen börjar ', b, ` – om ${mins} minuter`);
+    else if (mins === 1) el.append('Showen börjar ', b, ' – om en minut');
+    else if (mins > 120) el.append('Showen börjar ', b);
+    else el.textContent = 'Nu kör vi!';
+  }
+  load(); setInterval(update, 5000); setInterval(load, 60000);
+
+  // Snöfall bakom skylten.
+  if (document.body.classList.contains('bg')) {
+    const c = document.getElementById('snowfall'), ctx = c.getContext('2d');
+    const flakes = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 3, s: .02 + Math.random() * .05, d: Math.random() * Math.PI * 2 }));
+    const moving = !still && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let last = performance.now();
+    const frame = (t) => {
+      const dt = moving ? Math.min(.05, (t - last) / 1000) : 0; last = t;
+      c.width = innerWidth; c.height = innerHeight;
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
+      for (const f of flakes) {
+        f.y += f.s * dt * 2; f.d += dt; if (moving) f.x += Math.sin(f.d) * .0004;
+        if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+        ctx.beginPath(); ctx.arc(f.x * c.width, f.y * c.height, f.r, 0, Math.PI * 2); ctx.fill();
+      }
+      if (moving) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@ Appen ligger på **https://ogkjulshow2026.vercel.app**.
 | [https://ogkjulshow2026.vercel.app/overlay](https://ogkjulshow2026.vercel.app/overlay) | Namnskylt och pausskylt. Browser Source i OBS (1600 × 640, genomskinlig) |
 | [https://ogkjulshow2026.vercel.app/control](https://ogkjulshow2026.vercel.app/control) | Styrknappar. Custom Browser Dock i OBS, eller öppna i mobilen |
 | [https://ogkjulshow2026.vercel.app/edit](https://ogkjulshow2026.vercel.app/edit) | Redigera programmet: ordning, nummer, namn, extra rad, tränare och starttid |
+| [https://ogkjulshow2026.vercel.app/strax](https://ogkjulshow2026.vercel.app/strax) | "Sändningen börjar strax" med nedräkning |
 | [https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10](https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10) | Dagens program före showen |
 | [https://ogkjulshow2026.vercel.app/paus](https://ogkjulshow2026.vercel.app/paus) | Pausloop: efter pausen och Swish-skylten om vartannat |
 | [https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10&del=2](https://ogkjulshow2026.vercel.app/program?bg=1&per=8&sek=10&del=2) | Bara efter pausen, utan Swish |
@@ -89,6 +90,13 @@ och figurerna i `public/img/`.
 
 Loggan ligger i `public/ogk-logo.png` och anges i `schedule.json` som `"logo": "/ogk-logo.png"`.
 Byt filen för att använda en annan logga, eller sätt `"logo": null` för att ta bort den.
+
+## Sändningen börjar strax
+
+https://ogkjulshow2026.vercel.app/strax är första skylten när sändningen startar: logga, "Sändningen börjar strax", "Välkommen till ÖGK:s julshow"
+och nedräkning till starttiden från redigeringssidan. Julbakgrund med snöfall, tomte och gymnast.
+Browser Source 1920 × 1080. `?bg=0` ger genomskinlig bakgrund och `?figurer=0` döljer figurerna.
+Som stillbild (utan nedräkning) finns `grafik/Sandningen borjar strax.png` och en genomskinlig variant.
 
 ## Dagens program (före showen)
 
