@@ -33,8 +33,8 @@ Spara den här sidan som backup. Alla adresser fungerar direkt i en webbläsare 
 | [https://ogkjulshow2026.vercel.app/overlay?visa=skylt](https://ogkjulshow2026.vercel.app/overlay?visa=skylt) | Bara namnskyltar (om du vill placera dem separat) | Browser | 1600 × 300 |
 | [https://ogkjulshow2026.vercel.app/overlay?visa=paus](https://ogkjulshow2026.vercel.app/overlay?visa=paus) | Bara pausskylten (om du vill placera den separat) | Browser | 1400 × 640 |
 | [https://ogkjulshow2026.vercel.app/overlay?helbild=1](https://ogkjulshow2026.vercel.app/overlay?helbild=1) | Gammal layout: allt färdigplacerat i hel bild, namnskylt nere till vänster | Browser + Cmd+F | 1920 × 1080 |
-| [https://ogkjulshow2026.vercel.app/live?klocka=1](https://ogkjulshow2026.vercel.app/live?klocka=1) | Direkt-markering: ÖGK-loggan, "Direkt" och klocka. Lägg i övre högra hörnet | Browser | 560 × 150 |
-| [https://ogkjulshow2026.vercel.app/live](https://ogkjulshow2026.vercel.app/live) | Samma, utan klocka | Browser | 560 × 150 |
+| [https://ogkjulshow2026.vercel.app/live](https://ogkjulshow2026.vercel.app/live) | Hörnmarkering: ÖGK-loggan med röd LIVE-skylt under. Lägg i övre högra hörnet | Browser | 260 × 250 |
+| [https://ogkjulshow2026.vercel.app/live?klocka=1](https://ogkjulshow2026.vercel.app/live?klocka=1) | Samma, med klocka under | Browser | 260 × 250 |
 
 **I pausen**
 
@@ -176,19 +176,20 @@ Snöfallet fortsätter utan avbrott mellan bytena. Lägg den som Browser Source 
 
 Exempel: `https://ogkjulshow2026.vercel.app/paus?sek=10&swish=15`
 
-## Direkt-markering
+## Direkt-markering (LIVE)
 
-https://ogkjulshow2026.vercel.app/live visar ÖGK-loggan med en röd "Direkt"-skylt med snö och pulserande prick, som TV-kanalernas hörnlogga.
-Lägg den som Browser Source med bredd **560** och höjd **150** och dra den till övre högra hörnet. Den ligger uppe till vänster i källan.
+https://ogkjulshow2026.vercel.app/live visar ÖGK-loggan med en röd LIVE-skylt under (rund play-knapp och "LIVE"), som TV-kanalernas hörnlogga.
+Den är smal (cirka 230 px) så att den inte krockar med namnskyltarna.
+Lägg den som Browser Source med bredd **260** och höjd **250** och dra den till övre högra hörnet. Den ligger uppe till vänster i källan.
 Lägg den i alla scener där den ska synas, eller i en egen scen som du lägger in som källa i de andra scenerna.
 
 | Tillägg | Gör |
 |---|---|
-| `?klocka=1` | Visar klockan bredvid "Direkt" |
-| `?text=LIVE` | Annan text i den röda skylten |
-| `?kanal=ÖGK%20TV` | Lägger till en kanaltext ovanför, t.ex. "ÖGK TV" (`%20` = mellanslag). Standard är ingen |
+| `?klocka=1` | Visar klockan under LIVE-skylten |
+| `?text=DIREKT` | Annan text i skylten |
+| `?stil=jul` | Den tidigare breda varianten med snö (källa 560 × 150) |
 
-Exempel: `https://ogkjulshow2026.vercel.app/live?klocka=1`. Som stillbild finns `grafik/Direkt-markering.png`.
+Som stillbild finns `grafik/Direkt-markering.png`.
 
 ## Swish-skylt
 

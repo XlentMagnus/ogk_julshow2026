@@ -5,11 +5,12 @@
 <title>Julshow – direkt</title>
 <!--
   Adress: https://ogkjulshow2026.vercel.app/live
-  Liten "DIREKT"-markering med ÖGK-loggan, som TV-kanalernas hörnlogga.
-  Browser Source 560 × 150. Markeringen ligger uppe till vänster i källan, flytta den till valfritt hörn i OBS.
-  ?text=LIVE         annan text i den röda skylten (standard: Direkt)
-  ?kanal=ÖGK%20TV    lägg till en kanaltext ovanför (standard: ingen)
-  ?klocka=1          visa klockan bredvid
+  Hörnmarkering: ÖGK-loggan med en röd LIVE-skylt under, som TV-kanalernas hörnlogga.
+  Browser Source 260 × 250. Markeringen ligger uppe till vänster i källan, flytta den till valfritt hörn i OBS.
+  ?text=DIREKT       annan text i LIVE-skylten (standard: LIVE)
+  ?klocka=1          visa klockan under
+  ?stil=jul          den tidigare, breda varianten med snö (källa 560 × 150)
+    med ?stil=jul:   ?kanal=ÖGK%20TV lägger till en kanaltext ovanför
   ?still             utan animationer (används när PNG-bilden skapas)
 -->
 <style>
@@ -52,6 +53,20 @@
   }
   .clock:empty { display: none; }
 
+  /* ---------- Standard: logga ovanför röd LIVE-skylt ---------- */
+  .badge { position: absolute; left: 14px; top: 10px; width: 232px; display: flex; flex-direction: column; align-items: center;
+           filter: drop-shadow(0 6px 12px rgba(5, 12, 30, .45)); animation: in .6s cubic-bezier(.2, .8, .2, 1) both; }
+  .badge .blogo { height: 118px; width: auto; margin-bottom: -6px; position: relative; z-index: 1; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35)); }
+  .badge svg { width: 232px; height: auto; display: block; overflow: visible; }
+  .badge .play { transform-box: fill-box; transform-origin: 50% 50%; animation: playpulse 1.8s ease-in-out infinite; }
+  .badge .bclock { margin-top: 6px; padding: 4px 16px 2px; border-radius: 10px; background: rgba(255, 255, 255, .95); color: #b3000d;
+                   font: 800 30px/1 "Barlow Condensed", sans-serif; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+  .badge .bclock:empty { display: none; }
+  body.jul .badge { display: none; }
+  body:not(.jul) .bug { display: none; }
+  body.still .badge, body.still .badge .play { animation: none; }
+  @keyframes playpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
   .bug { animation: in .6s cubic-bezier(.2, .8, .2, 1) both; }
   body.still .bug, body.still .dot { animation: none; }
   @keyframes in { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
@@ -60,10 +75,24 @@
     60% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); opacity: .55; }
     100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); opacity: 1; }
   }
-  @media (prefers-reduced-motion: reduce) { .bug, .dot { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .bug, .dot, .badge, .badge .play { animation: none; } }
 </style>
 </head>
 <body>
+<div class="badge">
+  <img class="blogo" src="/ogk-logo.png" alt="ÖGK">
+  <svg viewBox="0 0 300 100" aria-label="Live">
+    <!-- egen ritning: rund play-knapp och rundad skylt med text -->
+    <rect x="66" y="17" width="230" height="66" rx="20" fill="#e3141b"/>
+    <rect x="72" y="23" width="218" height="54" rx="15" fill="none" stroke="#fff" stroke-width="3.5"/>
+    <text id="btext" x="188" y="68" text-anchor="middle" fill="#fff" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="56" letter-spacing="3">LIVE</text>
+    <circle cx="50" cy="50" r="49" fill="#fff"/>
+    <circle cx="50" cy="50" r="44" fill="#e3141b"/>
+    <circle cx="50" cy="50" r="36" fill="none" stroke="#fff" stroke-width="3.5"/>
+    <path class="play" d="M41 33 L66 50 L41 67 Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+  </svg>
+  <div class="bclock" id="bclock"></div>
+</div>
 <div class="bug">
   <img class="logo" src="/ogk-logo.png" alt="ÖGK">
   <div class="stack">
@@ -77,11 +106,21 @@
 <script>
   const params = new URLSearchParams(location.search);
   if (params.has('still')) document.body.classList.add('still');
-  if (params.get('text')) document.getElementById('label').textContent = params.get('text').slice(0, 20);
+  if (params.get('stil') === 'jul') document.body.classList.add('jul');
+  if (params.get('text')) {
+    const t = params.get('text').slice(0, 20);
+    document.getElementById('label').textContent = t;
+    const bt = document.getElementById('btext');
+    bt.textContent = t.toUpperCase();
+    if (t.length > 4) bt.setAttribute('font-size', String(Math.max(30, 56 - (t.length - 4) * 6)));
+  }
   if (params.get('kanal')) document.getElementById('channel').textContent = params.get('kanal').slice(0, 24);
   if (params.get('klocka') === '1') {
-    const tick = () => document.getElementById('clock').textContent =
-      new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+    const tick = () => {
+      const t = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('clock').textContent = t;
+      document.getElementById('bclock').textContent = t;
+    };
     tick(); setInterval(tick, 5000);
   }
 </script>
