@@ -45,6 +45,13 @@ Spara den här sidan som backup. Alla adresser fungerar direkt i en webbläsare 
 | [https://ogkjulshow2026.vercel.app/swish?bg=1](https://ogkjulshow2026.vercel.app/swish?bg=1) | Swish-skylten med julbakgrund, tomte och gymnast | Browser | 1920 × 1080 |
 | [https://ogkjulshow2026.vercel.app/swish](https://ogkjulshow2026.vercel.app/swish) | Swish-skylten med genomskinlig bakgrund | Browser | 1920 × 1080 |
 
+**Efter showen**
+
+| Adress | Används till | I OBS | Storlek |
+|---|---|---|---|
+| [https://ogkjulshow2026.vercel.app/slut](https://ogkjulshow2026.vercel.app/slut) | Outro: "Nu är showen slut", tack, Swish-QR och virtuell fika | Browser | 1920 × 1080 |
+| [https://ogkjulshow2026.vercel.app/slut?bg=0](https://ogkjulshow2026.vercel.app/slut?bg=0) | Samma, med genomskinlig bakgrund | Browser | 1920 × 1080 |
+
 **Test**
 
 | Adress | Används till | I OBS | Storlek |
@@ -56,7 +63,7 @@ Spara den här sidan som backup. Alla adresser fungerar direkt i en webbläsare 
 Stream Key från evenemanget i Solidsport-admin (tre prickar → Broadcast information).
 
 **Stillbilder** (om webben inte går att nå) ligger i mappen `grafik/` i det här repot:
-`Sandningen borjar strax.png`, `Swish med bakgrund.png`, `Swish skylt.png`, `Direkt-markering.png`,
+`Sandningen borjar strax.png`, `Outro.png`, `Swish med bakgrund.png`, `Swish skylt.png`, `Direkt-markering.png`,
 `OGK logga transparent.png` med flera. Lägg in dem med **+ → Image** i OBS.
 
 `public/schedule.json` är ursprungsprogrammet. Det används tills någon sparar ändringar på `/edit`.
@@ -190,6 +197,13 @@ Lägg den i alla scener där den ska synas, eller i en egen scen som du lägger 
 | `?stil=jul` | Den tidigare breda varianten med snö (källa 560 × 150) |
 
 Som stillbild finns `grafik/Direkt-markering.png`.
+
+## Outro (efter showen)
+
+https://ogkjulshow2026.vercel.app/slut visar "Nu är showen slut", "Tack för att du tittade!", en påminnelse om att stödja ÖGK med en virtuell fika,
+samma Swish-QR och nummer som Swish-skylten, kaffekopp och bulle, samt tomten och gymnasten.
+Browser Source 1920 × 1080. `?bg=0` ger genomskinlig bakgrund och `?figurer=0` döljer figurerna.
+Som stillbild finns `grafik/Outro.png` och `grafik/Outro genomskinlig.png`.
 
 ## Swish-skylt
 
